@@ -3234,7 +3234,7 @@ function notifyCounterIssue(){
  if(el&&!el.textContent)notifyStorageIssue('カウントを更新できませんでした。対局には影響しません。');
 }
 function fetchCount(path,element,unit){
- if(gameStorage.getItem('nocount'))return;
+ if(gameStorage.getItem('nocount')&&path.indexOf('/hit/')===0)return;
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),8000);
  fetch(COUNT_API+path,{signal:controller.signal}).then(r=>r.json()).then(d=>{
@@ -3243,7 +3243,6 @@ function fetchCount(path,element,unit){
  }).catch(()=>{clearTimeout(timer);notifyCounterIssue();});
 }
 function showFinisherCount(){
- if(gameStorage.getItem('nocount'))return;
  const host=document.querySelector('#home');if(!host)return;
  let box=document.getElementById('adminInfo');
  if(!box){box=document.createElement('div');box.id='adminInfo';box.style.cssText='margin-top:10px;font-size:12px;color:#788166;text-align:center;line-height:1.6';host.appendChild(box);}
