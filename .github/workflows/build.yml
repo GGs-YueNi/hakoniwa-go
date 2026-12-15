@@ -20,11 +20,15 @@ jobs:
       - run: python build.py preview/index.html
       - run: |
           python - <<'EOF'
+          import re, sys
           p = 'preview/index.html'
           s = open(p, encoding='utf-8').read()
           tag = '<meta name="robots" content="noindex, nofollow">'
           if tag not in s:
-              s = s.replace('<head>', '<head>' + tag, 1)
+              m = re.search(r'<head[^>]*>', s, re.I)
+              if not m:
+                  sys.exit('head tag not found')
+              s = s[:m.end()] + tag + s[m.end():]
           open(p, 'w', encoding='utf-8').write(s)
           EOF
       - run: |
