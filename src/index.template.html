@@ -3522,8 +3522,8 @@ function getTintedPeony(im){
  tintedPeonyCache.set(key,c);return c;
 }
 
-function flower(i,c,scale=1,garden=false){if(soraMode&&!garden){const x=PAD+i%N*STEP,y=PAD+(i/N|0)*STEP;drawStarStone(cx,x,y,STEP*.90*scale,c,now);return}let x=PAD+i%N*STEP,y=PAD+(i/N|0)*STEP,key=(c===1?'red':'white')+(garden?'Garden0':''),im=garden&&images.gardenRose?.naturalWidth?(c===1?images.gardenRose:images.gardenCream):images[key],size=FLOWER*scale,motion=gardenMotion(i,now),angle=motion.angle;if(!end&&!quiet&&!shareMode){let q=blooms.find(p=>p.i===i&&p.shake);if(q){let k=Math.max(0,1-q.t/.48);angle+=Math.sin(q.t*23)*.075*k}}cx.save();cx.translate(x,y);cx.fillStyle='#25412826';cx.beginPath();cx.ellipse(0,size*.12,size*.34,size*.24,0,0,Math.PI*2);cx.fill();const pivot=end?size*.43:size*.27;cx.translate(0,pivot);cx.rotate(angle);cx.translate(0,-pivot);if(im&&im.naturalWidth){let draw=im;if(end&&!soraMode&&garden&&c===2)draw=getTintedPeony(im);cx.drawImage(draw,-size/2,-size/2,size,size);}cx.restore()}
-if(animate){blooms=blooms.filter(p=>p.t<(p.shake?.48:.3));for(let p of blooms)p.t+=dt}if(end&&!soraMode&&!shareMode&&completionPhase==='land'){for(const m of gardenMarks){const x=PAD+m.i%N*STEP,y=PAD+(m.i/N|0)*STEP,s=STEP*.9;cx.save();cx.fillStyle=m.c===1?'rgba(255,112,91,.28)':'rgba(255,254,238,.62)';cx.strokeStyle=m.c===1?'rgba(177,77,56,.62)':'rgba(106,121,76,.6)';cx.lineWidth=.0013;cx.beginPath();cx.roundRect(x-s/2,y-s/2,s,s,STEP*.13);cx.fill();cx.stroke();cx.restore()}}
+function flower(i,c,scale=1,garden=false){if(soraMode&&!garden){const x=PAD+i%N*STEP,y=PAD+(i/N|0)*STEP;drawStarStone(cx,x,y,STEP*.90*scale,c,now);return}let x=PAD+i%N*STEP,y=PAD+(i/N|0)*STEP,key=(c===1?'red':'white')+(garden?'Garden0':''),im=garden&&images.gardenRose?.naturalWidth?(c===1?images.gardenRose:images.gardenCream):images[key],size=FLOWER*scale,motion=gardenMotion(i,now),angle=motion.angle;if(!end&&!quiet&&!shareMode){let q=blooms.find(p=>p.i===i&&p.shake);if(q){let k=Math.max(0,1-q.t/.48);angle+=Math.sin(q.t*23)*.075*k}}cx.save();cx.translate(x,y);cx.fillStyle='#25412826';cx.beginPath();cx.ellipse(0,size*.12,size*.34,size*.24,0,0,Math.PI*2);cx.fill();const pivot=end?size*.43:size*.27;cx.translate(0,pivot);cx.rotate(angle);cx.translate(0,-pivot);if(im&&im.naturalWidth){let draw=im;if(end&&!soraMode&&garden&&c===2&&!im.plainPeony)draw=getTintedPeony(im);cx.drawImage(draw,-size/2,-size/2,size,size);}cx.restore()}
+if(animate){blooms=blooms.filter(p=>p.t<(p.shake?.48:.3));for(let p of blooms)p.t+=dt}if(end&&!soraMode&&!shareMode&&completionPhase==='land'){for(const m of gardenMarks){const x=PAD+m.i%N*STEP,y=PAD+(m.i/N|0)*STEP,s=STEP*.9;cx.save();const lem=document.body.classList.contains('theme-lemon');cx.fillStyle=m.c===1?(lem?'rgba(255,230,80,.36)':'rgba(255,112,91,.28)'):(lem?'rgba(255,184,170,.56)':'rgba(255,254,238,.62)');cx.strokeStyle=m.c===1?(lem?'rgba(176,140,10,.62)':'rgba(177,77,56,.62)'):(lem?'rgba(200,100,88,.6)':'rgba(106,121,76,.6)');cx.lineWidth=.0013;cx.beginPath();cx.roundRect(x-s/2,y-s/2,s,s,STEP*.13);cx.fill();cx.stroke();cx.restore()}}
 if(scoreDetailsOn&&end&&!soraMode&&completionPhase==='bloom'&&!shareMode&&landRevealTime>=.15+1.2+.35)$('#scoreStrip').classList.add('show');if(end&&!soraMode&&(shareMode||completionPhase==='bloom'))for(const m of gardenMarks){const delay=hanaBloomDelay(m.i),alpha=shareMode?1:Math.max(0,Math.min(1,(landRevealTime-.15-delay)/.35));if(alpha>0){cx.save();cx.globalAlpha=alpha;flower(m.i,m.c,.83,true);cx.restore()}}
 for(let i=0;i<N*N;i++)if(b[i]){let p=blooms.find(p=>p.i===i&&!p.shake);cx.save();if(soraMode&&end&&soraFinal?.dead.has(i))cx.globalAlpha*=shareMode?0:completionPhase==='bloom'?1-soraRemovalAlpha(i,landRevealTime):1;flower(i,b[i],p&&!end&&!quiet?1+Math.sin(p.t/.3*Math.PI)*.1:1);cx.restore()}if(soraMode&&end&&!shareMode&&completionPhase==='land')drawSoraLandPreview();const previewPoint=pendingMove>=0?pendingMove:hover;if(!end&&!busy&&started&&turn===human&&previewPoint>=0&&!b[previewPoint]&&move(b,previewPoint,human,ko)){cx.save();cx.globalAlpha=pendingMove>=0?.60:.42;flower(previewPoint,human);cx.restore();if(pendingMove>=0){cx.save();cx.strokeStyle=human===1?'#fff2c9':'#7c6546';cx.lineWidth=.0024;cx.setLineDash([STEP*.11,STEP*.07]);cx.beginPath();cx.arc(PAD+previewPoint%N*STEP,PAD+(previewPoint/N|0)*STEP,STEP*.47,0,Math.PI*2);cx.stroke();cx.restore()}}if(!end&&last>=0){cx.strokeStyle='#fff7db';cx.lineWidth=.0018;cx.beginPath();cx.arc(PAD+last%N*STEP,PAD+(last/N|0)*STEP,STEP*.47,0,7);cx.stroke()}
 if(animate){ghosts=ghosts.filter(g=>g.t<.3);for(let g of ghosts)g.t+=dt}for(let g of ghosts){if(g.t<0)continue;cx.save();cx.globalAlpha=(1-g.t/.3)**2;if(g.star){drawStarStone(cx,g.x,g.y,STEP*.90*(1+g.t*.35),g.c,now);}else{let size=FLOWER*(1+g.t*.35),im=images[g.c===1?'red':'white'];cx.drawImage(im,g.x-size/2,g.y-size/2,size,size);}cx.restore()}
@@ -3689,7 +3689,7 @@ function openDiag(){
  bar.addEventListener('click',e=>{if(!e.target.closest('.title'))return;const now=Date.now();taps=taps.filter(x=>now-x<4000);taps.push(now);if(taps.length>=7){taps=[];try{openDiag();}catch(err){}}});
 })();
 window.addEventListener('resize',fitTaglineRule);if(document.fonts)document.fonts.ready.then(fitTaglineRule);requestAnimationFrame(fitTaglineRule);
-ready.then(async()=>{await approvedSoraGlowReady;await makeBlueButterfly();await makeYellowButterfly();images.gardenRose=recolorFlower(images.red,(r,g,b)=>[Math.min(255,r*.82+48),Math.min(255,g*.75+42),Math.min(255,b*.85+45)]);images.gardenCream=recolorFlower(images.white,(r,g,b)=>{if(r>g&&g>b&&g>120)return [r,g,b];return [r,Math.round(g*.9),Math.round(b*.94)]});$('#hintBlue').src=images.butterflyBlue.src;$('#hintYellow').src=(images.butterflyYellow||images.butterfly||ASSETS.butterfly).src;$('#pickRed').src=$('#homeRed').src=ASSETS.red;$('#pickWhite').src=$('#homeWhite').src=ASSETS.white;refresh();$('#home').showModal();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();requestAnimationFrame(render)});
+ready.then(async()=>{await approvedSoraGlowReady;await makeBlueButterfly();await makeYellowButterfly();images.gardenRose=recolorFlower(images.red,(r,g,b)=>[Math.min(255,r*.656+89),Math.min(255,g*.6+85),Math.min(255,b*.68+87)]);images.gardenCream=recolorFlower(images.white,(r,g,b)=>{if(r>g&&g>b&&g>120)return [r,g,b];return [r,Math.round(g*.9),Math.round(b*.94)]});$('#hintBlue').src=images.butterflyBlue.src;$('#hintYellow').src=(images.butterflyYellow||images.butterfly||ASSETS.butterfly).src;$('#pickRed').src=$('#homeRed').src=ASSETS.red;$('#pickWhite').src=$('#homeWhite').src=ASSETS.white;refresh();$('#home').showModal();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();requestAnimationFrame(render)});
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(soraAudio)soraAudio.pause();}else if(soraMode&&musicOn&&!$('#home').open){try{startSoraMusic()}catch(error){window.sorabakoLastError={message:String(error&&error.message||error),stack:error&&error.stack,time:Date.now()};}}});
 
@@ -3798,7 +3798,7 @@ close.addEventListener('click',function(){dlg.close();});
  updatePhoneMode();
 })();
 </script>
-<style id="stone-preset-style">.two.three{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr)}.two.three:has(#stonePresets[hidden]){grid-template-columns:1fr 1fr}#stonePresets[hidden]{display:none}.two.three select{padding-left:6px;padding-right:2px}@media(max-width:419px){.two.three{gap:4px}.two.three select{font-size:12px;padding-left:3px;padding-right:1px}}</style>
+<style id="stone-preset-style">.two.three{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr)}.two.three:has(#stonePresets[hidden]){grid-template-columns:1fr 1fr}#stonePresets[hidden]{display:none}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose{background:#fbf4c6}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony{background:#fde4de}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#7a6408}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#b85d56}.two.three select{padding-left:6px;padding-right:2px}@media(max-width:419px){.two.three{gap:4px}.two.three select{font-size:12px;padding-left:3px;padding-right:1px}}</style>
 <script id="stone-preset">
 (()=>{
 
@@ -3871,6 +3871,19 @@ function roseRecolor(px,opts){
  px.stats=st;return px;
 }
 
+function petalRecolor(px){
+ const d=px.data,n=d.length/4,ls=[];
+ for(let i=0;i<n;i++)if(d[i*4+3]>=128)ls.push((d[i*4]+d[i*4+1]+d[i*4+2])/765);
+ ls.sort((a,b)=>a-b);
+ const lo=ls.length?ls[Math.floor(ls.length*.02)]:0,hi=ls.length?ls[Math.min(ls.length-1,Math.floor(ls.length*.98))]:1,span=Math.max(.05,hi-lo);
+ for(let i=0;i<n;i++){
+  const p=i*4;if(!d[p+3])continue;
+  const l=(d[p]+d[p+1]+d[p+2])/765,t=Math.min(1,Math.max(0,(l-lo)/span));
+  const c=hsvToRgb(.158,.05+.36*Math.pow(1-t,1.25),1-.03*(1-t));
+  d[p]=Math.round(255*c[0]);d[p+1]=Math.round(255*c[1]);d[p+2]=Math.round(255*c[2]);
+ }
+ return px;
+}
 const sel=document.getElementById('stonePresetSelect');
 const KEY='hananiwaStonePreset',KEYS=['red','white','rp0','rp1','rp2','rp3','wp0','wp1','wp2','wp3'],NAMES={rouge:'ルージュ・ブラン',lemon:'レモン・コーラル'};
 const ORIG={};KEYS.forEach(k=>{ORIG[k]=ASSETS[k]});
@@ -3878,12 +3891,12 @@ let current='rouge',busy=false,lemonCache=null,GARDEN0=null;
 const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
 function readPx(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return{c,g,px:g.getImageData(0,0,c.width,c.height)}}
 async function convert(src,mode,stats){const im=await loadImg(src);if(!im||!im.naturalWidth)return{url:src,stats};const o=readPx(im);
- if(mode==='rose')roseRecolor(o.px,stats?{stats,noLine:true}:{});else lutRecolor(o.px);
+ if(mode==='rose')roseRecolor(o.px,stats?{stats,noLine:true}:{});else if(mode==='petal')petalRecolor(o.px);else lutRecolor(o.px);
  o.g.putImageData(o.px,0,0);return{url:o.c.toDataURL('image/png'),stats:o.px.stats||stats}}
 async function buildLemon(){
  const out={},r0=await convert(ORIG.red,'rose');out.red=r0.url;const st=r0.stats;
  out.white=(await convert(ORIG.white,'lut')).url;
- for(let i=0;i<4;i++){out['rp'+i]=(await convert(ORIG['rp'+i],'rose',st)).url;out['wp'+i]=(await convert(ORIG['wp'+i],'lut')).url}
+ for(let i=0;i<4;i++){out['rp'+i]=(await convert(ORIG['rp'+i],'petal')).url;out['wp'+i]=(await convert(ORIG['wp'+i],'lut')).url}
  return out}
 function syncUi(){
  ['#pickRed','#homeRed'].forEach(q=>{const e=document.querySelector(q);if(e)e.src=ASSETS.red});
@@ -3892,6 +3905,18 @@ function syncUi(){
  try{if(typeof layerSize!=='undefined'&&cv&&cv.width)layerSize=0}catch(e){}
  try{requestAnimationFrame(render)}catch(e){}}
 function markActive(){if(sel)sel.value=current}
+let plainPeonies=null;
+async function loadPlainPeonies(){
+ if(plainPeonies)return plainPeonies;
+ const lemonWhite=(lemonCache&&lemonCache.white)||(await convert(ORIG.white,'lut')).url;
+ const [rouge,lemon]=await Promise.all([loadImg(ORIG.white),loadImg(lemonWhite)]);
+ if(rouge)rouge.plainPeony=true;if(lemon)lemon.plainPeony=true;
+ return plainPeonies={rouge,lemon};
+}
+async function setTerritoryPeony(name){
+ const p=await loadPlainPeonies(),im=name==='lemon'?p.rouge:p.lemon;
+ if(im&&im.naturalWidth)images.gardenCream=im;
+}
 async function applyPreset(name){
  if(!NAMES[name]||busy)return;busy=true;sel.disabled=true;
  try{
@@ -3899,9 +3924,10 @@ async function applyPreset(name){
   KEYS.forEach(k=>{ASSETS[k]=urls[k]});
   await Promise.all(KEYS.map(async k=>{const im=await loadImg(urls[k]);if(im)images[k]=im}));
   if(name==='lemon'){
-   images.gardenRose=recolorFlower(images.red,(r,g,b)=>[Math.min(255,r*.82+48),Math.min(255,g*.75+42),Math.min(255,b*.85+45)]);
-   images.gardenCream=recolorFlower(images.white,(r,g,b)=>{if(r>g&&g>b&&g>120)return [r,g,b];return [r,Math.round(g*.9),Math.round(b*.94)]});
-  }else if(GARDEN0){images.gardenRose=GARDEN0.rose;images.gardenCream=GARDEN0.cream}
+   images.gardenRose=recolorFlower(images.red,(r,g,b)=>[Math.min(255,r*.656+89),Math.min(255,g*.6+85),Math.min(255,b*.68+87)]);
+  }else if(GARDEN0){images.gardenRose=GARDEN0.rose}
+  await setTerritoryPeony(name);
+  document.body.classList.toggle('theme-lemon',name==='lemon');
   current=name;try{localStorage.setItem(KEY,name)}catch(e){}
   syncUi();
  }catch(e){console.error(e)}
@@ -3914,7 +3940,7 @@ ready.then(async()=>{
  for(let k=0;k<120&&!(images.gardenCream);k++)await new Promise(r=>setTimeout(r,50));
  GARDEN0={rose:images.gardenRose,cream:images.gardenCream};
  let saved='rouge';try{saved=localStorage.getItem(KEY)||'rouge'}catch(e){}
- if(saved!=='rouge')await applyPreset(saved);else markActive();
+ if(saved!=='rouge')await applyPreset(saved);else{markActive();setTerritoryPeony('rouge')}
 });
 
 })();
