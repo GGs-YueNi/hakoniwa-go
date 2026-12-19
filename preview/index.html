@@ -3923,7 +3923,7 @@ async function applyPreset(name){
   KEYS.forEach(k=>{ASSETS[k]=urls[k]});
   await Promise.all(KEYS.map(async k=>{const im=await loadImg(urls[k]);if(im)images[k]=im}));
   if(name==='lemon'){
-   images.gardenRose=recolorFlower(images.red,(r,g,b)=>{const ln=Math.min(1,Math.max(0,(255-r)/56)),w=.38*(1-ln);return [r+(255-r)*w,g+(255-g)*w,b+(255-b)*w*1.05]});
+   images.gardenRose=recolorFlower(images.red,(r,g,b)=>{const ln=Math.min(1,Math.max(0,(255-r)/56)),w=.38*(1-ln),m=Math.min(1,ln*1.6)*.85,R=r+(255-r)*w,G=g+(255-g)*w,B=b+(255-b)*w*1.05;return [R*(1-m)+150*m,G*(1-m)+100*m,B*(1-m)+5*m]});
   }else if(GARDEN0){images.gardenRose=GARDEN0.rose}
   await setTerritoryPeony(name);
   document.body.classList.toggle('theme-lemon',name==='lemon');
