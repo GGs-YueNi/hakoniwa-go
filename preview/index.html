@@ -3908,20 +3908,20 @@ function apricotRecolor(px,small){
  return px;
 }
 function limePollen(d,q){const [h,s]=hsvPx(d,q);return Math.min(1,Math.max(0,(h-18)/8))*Math.min(1,Math.max(0,(85-h)/8))*Math.min(1,Math.max(0,(s-.3)/.15))}
-function limeRecolor(px,S){
+function limeRecolor(px,S,span){
  const d=px.data,n=d.length/4,ls=[],pw=new Float32Array(n);
- S=S||[[140,200,40],[200,236,100],[240,255,200]];
+ S=S||[[196,226,120],[226,244,170],[248,255,232]];span=span||.4;
  for(let i=0;i<n;i++){if(d[i*4+3]<1)continue;pw[i]=limePollen(d,i*4);if(d[i*4+3]>=128&&pw[i]<.5)ls.push((d[i*4]+d[i*4+1]+d[i*4+2])/765)}
  ls.sort((a,b)=>a-b);
  const hi=ls.length?ls[Math.min(ls.length-1,Math.floor(ls.length*.97))]:1;
  for(let i=0;i<n;i++){
   const q=i*4;if(!d[q+3]||pw[i]>=1)continue;
-  const l=(d[q]+d[q+1]+d[q+2])/765,t=Math.min(1,Math.max(0,1-(hi-l)/.28)),c=rampMix(S,t),w=1-pw[i];
+  const l=(d[q]+d[q+1]+d[q+2])/765,t=Math.min(1,Math.max(0,1-(hi-l)/span)),c=rampMix(S,t),w=1-pw[i];
   d[q]=Math.round(d[q]*(1-w)+c[0]*w);d[q+1]=Math.round(d[q+1]*(1-w)+c[1]*w);d[q+2]=Math.round(d[q+2]*(1-w)+c[2]*w);
  }
  return px;
 }
-function limeSmallRecolor(px){return limeRecolor(px,[[104,176,16],[176,226,56],[226,250,148]])}
+function limePetalRecolor(px){return limeRecolor(px,[[150,206,60],[208,238,122],[248,255,226]],.3)}
 const sel=document.getElementById('stonePresetSelect');
 const KEY='hananiwaStonePreset',KEYS=['red','white','rp0','rp1','rp2','rp3','wp0','wp1','wp2','wp3'],NAMES={rouge:'ルージュ・ブラン',lemon:'レモン・コーラル',apricot:'アプリコット・ライム'};
 const ORIG={};KEYS.forEach(k=>{ORIG[k]=ASSETS[k]});
@@ -3929,7 +3929,7 @@ let current='rouge',busy=false,lemonCache=null,apricotCache=null,GARDEN0=null;
 const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
 function readPx(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return{c,g,px:g.getImageData(0,0,c.width,c.height)}}
 async function convert(src,mode,stats){const im=await loadImg(src);if(!im||!im.naturalWidth)return{url:src,stats};const o=readPx(im);
- if(mode==='rose')roseRecolor(o.px,stats?{stats,noLine:true}:{});else if(mode==='petal')petalRecolor(o.px);else if(mode==='apricot')apricotRecolor(o.px,false);else if(mode==='apricotSmall')apricotRecolor(o.px,true);else if(mode==='lime')limeRecolor(o.px);else if(mode==='limeSmall')limeSmallRecolor(o.px);else lutRecolor(o.px);
+ if(mode==='rose')roseRecolor(o.px,stats?{stats,noLine:true}:{});else if(mode==='petal')petalRecolor(o.px);else if(mode==='apricot')apricotRecolor(o.px,false);else if(mode==='apricotSmall')apricotRecolor(o.px,true);else if(mode==='lime')limeRecolor(o.px);else if(mode==='limePetal')limePetalRecolor(o.px);else lutRecolor(o.px);
  o.g.putImageData(o.px,0,0);return{url:o.c.toDataURL('image/png'),stats:o.px.stats||stats}}
 async function buildLemon(){
  const out={},r0=await convert(ORIG.red,'rose');out.red=r0.url;const st=r0.stats;
@@ -3938,9 +3938,9 @@ async function buildLemon(){
  return out}
 async function buildApricot(){
  const out={};
- out.red=(await convert(ORIG.red,'apricot')).url;out.garden=(await convert(ORIG.red,'apricotSmall')).url;
- out.white=(await convert(ORIG.white,'lime')).url;out.gardenP=(await convert(ORIG.white,'limeSmall')).url;
- for(let i=0;i<4;i++){out['rp'+i]=(await convert(ORIG['rp'+i],'apricot')).url;out['wp'+i]=(await convert(ORIG['wp'+i],'lime')).url}
+ out.red=(await convert(ORIG.red,'apricot')).url;
+ out.white=(await convert(ORIG.white,'lime')).url;
+ for(let i=0;i<4;i++){out['rp'+i]=(await convert(ORIG['rp'+i],'apricot')).url;out['wp'+i]=(await convert(ORIG['wp'+i],'limePetal')).url}
  return out}
 function syncUi(){
  ['#pickRed','#homeRed'].forEach(q=>{const e=document.querySelector(q);if(e)e.src=ASSETS.red});
@@ -3970,10 +3970,10 @@ async function applyPreset(name){
   if(name==='lemon'){
    images.gardenRose=recolorFlower(images.red,(r,g,b)=>{const ln=Math.min(1,Math.max(0,(255-r)/56)),w=.38*(1-ln),m=Math.min(1,ln*1.6)*.85,R=r+(255-r)*w,G0=g+(255-g)*w,B0=b+(255-b)*w*1.05,e=.2*(1-m),G1=Math.min(255,Math.max(215,235+(G0-235)*1.35)),B1=Math.min(255,Math.max(60,150+(B0-150)*2.1)),G=G1+(255-G1)*e,B=B1+(255-B1)*e;return [R*(1-m)+150*m,G*(1-m)+100*m,B*(1-m)+5*m]});
   }else if(name==='apricot'){
-   const gi=await loadImg(urls.garden);if(gi)images.gardenRose=gi;
+   images.gardenRose=images.red;
   }else if(GARDEN0){images.gardenRose=GARDEN0.rose}
   await setTerritoryPeony(name);
-  if(name==='apricot'){const lp=await loadImg(urls.gardenP);if(lp){lp.plainPeony=true;images.gardenCream=lp}}
+  if(name==='apricot'){const lp=await loadImg(urls.white);if(lp){lp.plainPeony=true;images.gardenCream=lp}}
   document.body.classList.toggle('theme-lemon',name==='lemon');document.body.classList.toggle('theme-apricot',name==='apricot');
   current=name;try{localStorage.setItem(KEY,name)}catch(e){}
   syncUi();
