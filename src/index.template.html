@@ -3533,7 +3533,7 @@ if(animate)particles=particles.filter(p=>p.t<p.life);for(let p of particles){if(
 if(!end&&started&&!shareMode){for(const target of atariFlowerTargets()){const i=target.i,x=PAD+i%N*STEP,y=PAD+(i/N|0)*STEP,both=target.danger&&target.capture,offset=both?STEP*.19:0,up=both?STEP*.11:0;if(both){cx.save();cx.strokeStyle='#fff7d9';cx.lineWidth=.0018;cx.beginPath();cx.moveTo(x-offset,y+up);cx.lineTo(x,y);cx.lineTo(x+offset,y-up);cx.stroke();cx.fillStyle='#fff7d9';cx.fillRect(x-STEP*.025,y-STEP*.025,STEP*.05,STEP*.05);cx.restore()}if(soraMode){if(target.danger)drawSoraComet(cx,x-offset,y+up,STEP*1.10,'danger');if(target.capture)drawSoraComet(cx,x+offset,y-up,STEP*1.10,'capture');}else{if(target.danger)drawButterfly(images.butterflyBlue||images.butterfly,x-offset,y+up,STEP*.96,-.08,perchedWing(now,i+7),.99);if(target.capture)drawButterfly(images.butterflyYellow||images.butterfly,x+offset,y-up,STEP*.96,-.34,perchedWing(now,i),.97)}}}
 for(const {q,p} of visButterflies){const flap=quiet?.86:.73+.26*Math.cos(now*.0021+q.phase),opacity=1;drawButterfly(images[q.kind==='blue'?'butterflyBlue':'butterflyYellow']||images.butterfly,p.x,p.y,q.size,p.heading+Math.sin(now*.0007+q.phase)*.028,flap,opacity)}
 
-if(passLabel&&!shareMode){let age=now-passLabel.t;if(age<passLabel.life){cx.save();cx.fillStyle='#263f32';cx.strokeStyle='#d2bd83';cx.lineWidth=.003;cx.beginPath();cx.roundRect(.32,.42,.36,.15,.025);cx.fill();cx.stroke();cx.textAlign='center';cx.textBaseline='middle';cx.font='600 .057px serif';cx.fillStyle=soraMode?(passLabel.c===1?'#399aff':'#c0c7d0'):(current==='lemon'?(passLabel.c===1?'#ffb05c':'#ff9ec9'):(passLabel.c===1?'#ff9196':'#fffdf3'));cx.fillText('パス',.5,.495);cx.restore()}else passLabel=null}if(patternLabel&&now-patternLabel.t>2100){$('#pattern').textContent='';patternLabel=null}
+if(passLabel&&!shareMode){let age=now-passLabel.t;if(age<passLabel.life){cx.save();cx.fillStyle='#263f32';cx.strokeStyle='#d2bd83';cx.lineWidth=.003;cx.beginPath();cx.roundRect(.32,.42,.36,.15,.025);cx.fill();cx.stroke();cx.textAlign='center';cx.textBaseline='middle';cx.font='600 .057px serif';cx.fillStyle=soraMode?(passLabel.c===1?'#399aff':'#c0c7d0'):(document.body.classList.contains('theme-lemon')?(passLabel.c===1?'#ffb05c':'#ff9ec9'):(passLabel.c===1?'#ff9196':'#fffdf3'));cx.fillText('パス',.5,.495);cx.restore()}else passLabel=null}if(patternLabel&&now-patternLabel.t>2100){$('#pattern').textContent='';patternLabel=null}
 paintSoraGold(dt,animate);
 if(soraMode&&end&&completionPhase==='bloom'&&soraFinal&&!soraFinal.committed&&landRevealTime>=SORA_SWEEP_SECONDS+SORA_FADE_SECONDS){b=soraFinal.clean.slice();soraFinal.committed=true;if(scoreDetailsOn)$('#scoreStrip').classList.add('show');$('#result').classList.add('show');refresh();}
 }
@@ -3879,7 +3879,7 @@ function petalRecolor(px){
  for(let i=0;i<n;i++){
   const p=i*4;if(!d[p+3])continue;
   const l=(d[p]+d[p+1]+d[p+2])/765,t=Math.min(1,Math.max(0,(l-lo)/span));
-  d[p]=255;d[p+1]=Math.round(224+14*t);d[p+2]=Math.round(18+62*t);
+  d[p]=255;d[p+1]=Math.round(210+40*t);d[p+2]=Math.round(8+140*Math.pow(t,1.15));
  }
  return px;
 }
@@ -3923,7 +3923,7 @@ async function applyPreset(name){
   KEYS.forEach(k=>{ASSETS[k]=urls[k]});
   await Promise.all(KEYS.map(async k=>{const im=await loadImg(urls[k]);if(im)images[k]=im}));
   if(name==='lemon'){
-   images.gardenRose=recolorFlower(images.red,(r,g,b)=>{const mx=Math.max(r,g,b),sat=mx?(mx-Math.min(r,g,b))/mx:0,c=hsvToRgb(.158,.22+.38*sat,1-.03*(1-sat)),lum=(r+g+b)/3,k=Math.min(1,Math.max(0,(135-lum)/50));return [Math.round(255*c[0]*(1-k)+150*k),Math.round(255*c[1]*(1-k)+105*k),Math.round(255*c[2]*(1-k)+30*k)]});
+   images.gardenRose=recolorFlower(images.red,(r,g,b)=>{const mx=Math.max(r,g,b),sat=mx?(mx-Math.min(r,g,b))/mx:0,c=hsvToRgb(.158,.22+.38*sat,1-.03*(1-sat)),k=Math.min(1,Math.max(0,(255-r)/28));return [Math.round(255*c[0]*(1-k)+165*k),Math.round(255*c[1]*(1-k)+112*k),Math.round(255*c[2]*(1-k)+12*k)]});
   }else if(GARDEN0){images.gardenRose=GARDEN0.rose}
   await setTerritoryPeony(name);
   document.body.classList.toggle('theme-lemon',name==='lemon');
