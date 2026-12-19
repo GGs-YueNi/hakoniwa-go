@@ -3888,25 +3888,30 @@ function apricotRecolor(px,small){
  for(let i=0;i<n;i++)if(d[i*4+3]>=128)ls.push((d[i*4]+d[i*4+1]+d[i*4+2])/765);
  ls.sort((a,b)=>a-b);
  const lo=ls.length?ls[Math.floor(ls.length*.03)]:0,hi=ls.length?ls[Math.min(ls.length-1,Math.floor(ls.length*.97))]:1,span=Math.max(.05,hi-lo);
- const S=small?[[255,150,64],[255,190,104],[255,230,170]]:[[240,108,20],[255,158,56],[255,214,132]];
+ const S=small?[[255,102,8],[255,138,28],[255,182,78]]:[[240,108,20],[255,158,56],[255,214,132]];
  for(let i=0;i<n;i++){
   const p=i*4;if(!d[p+3])continue;
   const l=(d[p]+d[p+1]+d[p+2])/765,t=Math.min(1,Math.max(0,(l-lo)/span));
   let a,b,u;if(t<.5){a=S[0];b=S[1];u=t/.5}else{a=S[1];b=S[2];u=(t-.5)/.5}
   let r=a[0]+(b[0]-a[0])*u,g=a[1]+(b[1]-a[1])*u,bl=a[2]+(b[2]-a[2])*u;
-  if(small){const k=Math.min(1,Math.max(0,(.16-t)/.16))*.9;r=r*(1-k)+222*k;g=g*(1-k)+92*k;bl=bl*(1-k)+16*k}
+  if(small){const k=Math.min(1,Math.max(0,(.16-t)/.16))*.9;r=r*(1-k)+214*k;g=g*(1-k)+78*k;bl=bl*(1-k)+4*k}
   d[p]=Math.round(r);d[p+1]=Math.round(g);d[p+2]=Math.round(bl);
  }
  return px;
 }
 function limeRecolor(px){
- const d=px.data,n=d.length/4;
+ const d=px.data,n=d.length/4,ls=[];
+ for(let i=0;i<n;i++)if(d[i*4+3]>=128)ls.push((d[i*4]+d[i*4+1]+d[i*4+2])/765);
+ ls.sort((a,b)=>a-b);
+ const hi=ls.length?ls[Math.min(ls.length-1,Math.floor(ls.length*.97))]:1;
+ const S=[[178,220,92],[222,244,150],[246,255,214]];
  for(let i=0;i<n;i++){
   const p=i*4;if(!d[p+3])continue;
   const r=d[p],g=d[p+1],b=d[p+2];
-  if(r>200&&b<110&&g>140)continue;
-  const dd=Math.max(0,255-(g+b)/2);
-  d[p]=Math.round(Math.min(255,Math.max(0,255-.45*dd)));d[p+1]=Math.round(Math.min(255,Math.max(0,255-.10*dd)));d[p+2]=Math.round(Math.min(255,Math.max(0,255-1.5*dd)));
+  if(r>200&&g>120&&b<120&&r-b>110)continue;
+  const l=(r+g+b)/765,t=Math.min(1,Math.max(0,1-(hi-l)/.4));
+  let a,c,u;if(t<.5){a=S[0];c=S[1];u=t/.5}else{a=S[1];c=S[2];u=(t-.5)/.5}
+  d[p]=Math.round(a[0]+(c[0]-a[0])*u);d[p+1]=Math.round(a[1]+(c[1]-a[1])*u);d[p+2]=Math.round(a[2]+(c[2]-a[2])*u);
  }
  return px;
 }
