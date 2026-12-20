@@ -3897,8 +3897,8 @@ function apricotHueRecolor(px){
  for(let i=0;i<n;i++){
   const q=i*4;if(!d[q+3])continue;
   const [h,s,v]=hsvPx(d,q);
-  let hh=h>180?h-360:h;hh=Math.max(-8,hh)+19;
-  hsvSet(d,q,hh,Math.min(1,s*1.02),1-(1-v)*.5);
+  let hh=h>180?h-360:h;hh=Math.max(-8,hh)+23;
+  hsvSet(d,q,hh,Math.min(1,s*.96),1-(1-v)*.5);
  }
  return px;
 }
@@ -3920,13 +3920,13 @@ function apricotRecolor(px,small){
 function limePollen(d,q){const [h,s]=hsvPx(d,q);return Math.min(1,Math.max(0,(h-18)/8))*Math.min(1,Math.max(0,(85-h)/8))*Math.min(1,Math.max(0,(s-.3)/.15))}
 function limeRecolor(px,S,span,prev){
  const d=px.data,n=d.length/4,ls=[],pw=new Float32Array(n);
- const ol=!S||prev;S=S||[[160,212,52],[218,244,140],[255,255,255]];span=span||.34;
+ const ol=!S||prev,kr=prev?.55:.45,oc=prev?[108,184,12]:[120,190,20];S=S||[[160,212,52],[218,244,140],[255,255,255]];span=span||.34;
  for(let i=0;i<n;i++){if(d[i*4+3]<1)continue;pw[i]=limePollen(d,i*4);if(d[i*4+3]>=128&&pw[i]<.5)ls.push((d[i*4]+d[i*4+1]+d[i*4+2])/765)}
  ls.sort((a,b)=>a-b);
  const hi=ls.length?ls[Math.min(ls.length-1,Math.floor(ls.length*.97))]:1;
  for(let i=0;i<n;i++){
   const q=i*4;if(!d[q+3]||pw[i]>=1)continue;
-  let l=(d[q]+d[q+1]+d[q+2])/765,t=Math.min(1,Math.max(0,1-(hi-l)/span)),c=rampMix(S,(ol&&!prev)?Math.min(1,t/.8):t),w=1-pw[i];if(ol){const k=Math.min(1,Math.max(0,(.45-t)/.45));c=[c[0]*(1-k)+120*k,c[1]*(1-k)+190*k,c[2]*(1-k)+20*k]}
+  let l=(d[q]+d[q+1]+d[q+2])/765,t=Math.min(1,Math.max(0,1-(hi-l)/span)),c=rampMix(S,(ol&&!prev)?Math.min(1,t/.8):t),w=1-pw[i];if(ol){const k=Math.min(1,Math.max(0,(kr-t)/kr));c=[c[0]*(1-k)+oc[0]*k,c[1]*(1-k)+oc[1]*k,c[2]*(1-k)+oc[2]*k]}
   d[q]=Math.round(d[q]*(1-w)+c[0]*w);d[q+1]=Math.round(d[q+1]*(1-w)+c[1]*w);d[q+2]=Math.round(d[q+2]*(1-w)+c[2]*w);
  }
  return px;
@@ -3939,7 +3939,7 @@ let current='rouge',busy=false,lemonCache=null,apricotCache=null,GARDEN0=null;
 const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
 function readPx(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return{c,g,px:g.getImageData(0,0,c.width,c.height)}}
 async function convert(src,mode,stats){const im=await loadImg(src);if(!im||!im.naturalWidth)return{url:src,stats};const o=readPx(im);
- if(mode==='rose')roseRecolor(o.px,stats?{stats,noLine:true}:{});else if(mode==='petal')petalRecolor(o.px);else if(mode==='apricot')apricotRecolor(o.px,false);else if(mode==='apricotSmall')apricotHueRecolor(o.px);else if(mode==='limeOld')limeRecolor(o.px,[[160,212,52],[214,242,128],[248,255,232]],.34,true);else if(mode==='lime')limeRecolor(o.px);else if(mode==='limePetal')limePetalRecolor(o.px);else lutRecolor(o.px);
+ if(mode==='rose')roseRecolor(o.px,stats?{stats,noLine:true}:{});else if(mode==='petal')petalRecolor(o.px);else if(mode==='apricot')apricotRecolor(o.px,false);else if(mode==='apricotSmall')apricotHueRecolor(o.px);else if(mode==='limeOld')limeRecolor(o.px,[[146,205,40],[210,241,120],[248,255,232]],.34,true);else if(mode==='lime')limeRecolor(o.px);else if(mode==='limePetal')limePetalRecolor(o.px);else lutRecolor(o.px);
  o.g.putImageData(o.px,0,0);return{url:o.c.toDataURL('image/png'),stats:o.px.stats||stats}}
 async function buildLemon(){
  const out={},r0=await convert(ORIG.red,'rose');out.red=r0.url;const st=r0.stats;
