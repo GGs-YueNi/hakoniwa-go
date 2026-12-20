@@ -3897,8 +3897,8 @@ function apricotHueRecolor(px){
  for(let i=0;i<n;i++){
   const q=i*4;if(!d[q+3])continue;
   const [h,s,v]=hsvPx(d,q);
-  let hh=h>180?h-360:h;hh=Math.max(-8,hh)+23;
-  hsvSet(d,q,hh,Math.min(1,s*.96),1-(1-v)*.5);
+  let hh=h>180?h-360:h;hh=Math.max(-8,hh)+27;
+  hsvSet(d,q,hh,Math.min(1,s*.86),1-(1-v)*.36);
  }
  return px;
 }
@@ -3907,7 +3907,7 @@ function apricotRecolor(px,small){
  for(let i=0;i<n;i++)if(d[i*4+3]>=128)ls.push((d[i*4]+d[i*4+1]+d[i*4+2])/765);
  ls.sort((a,b)=>a-b);
  const lo=ls.length?ls[Math.floor(ls.length*.03)]:0,hi=ls.length?ls[Math.min(ls.length-1,Math.floor(ls.length*.97))]:1,span=Math.max(.05,hi-lo);
- const S=small?[[255,130,44],[255,164,78],[255,208,128]]:[[240,108,20],[255,158,56],[255,214,132]];
+ const S=small===2?[[255,148,76],[255,182,112],[255,222,160]]:small?[[255,130,44],[255,164,78],[255,208,128]]:[[240,108,20],[255,158,56],[255,214,132]];
  for(let i=0;i<n;i++){
   const p=i*4;if(!d[p+3])continue;
   const l=(d[p]+d[p+1]+d[p+2])/765,t=Math.min(1,Math.max(0,(l-lo)/span));
@@ -3939,7 +3939,7 @@ let current='rouge',busy=false,lemonCache=null,apricotCache=null,GARDEN0=null;
 const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
 function readPx(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return{c,g,px:g.getImageData(0,0,c.width,c.height)}}
 async function convert(src,mode,stats){const im=await loadImg(src);if(!im||!im.naturalWidth)return{url:src,stats};const o=readPx(im);
- if(mode==='rose')roseRecolor(o.px,stats?{stats,noLine:true}:{});else if(mode==='petal')petalRecolor(o.px);else if(mode==='apricot')apricotRecolor(o.px,false);else if(mode==='apricotSmall')apricotHueRecolor(o.px);else if(mode==='apricotSoft')apricotRecolor(o.px,true);else if(mode==='limeOld')limeRecolor(o.px,[[146,205,40],[210,241,120],[248,255,232]],.34,true);else if(mode==='lime')limeRecolor(o.px);else if(mode==='limePetal')limePetalRecolor(o.px);else lutRecolor(o.px);
+ if(mode==='rose')roseRecolor(o.px,stats?{stats,noLine:true}:{});else if(mode==='petal')petalRecolor(o.px);else if(mode==='apricot')apricotRecolor(o.px,false);else if(mode==='apricotSmall')apricotHueRecolor(o.px);else if(mode==='apricotSoft')apricotRecolor(o.px,2);else if(mode==='apricotMid')apricotRecolor(o.px,true);else if(mode==='limeOld')limeRecolor(o.px,[[146,205,40],[210,241,120],[248,255,232]],.34,true);else if(mode==='lime')limeRecolor(o.px);else if(mode==='limePetal')limePetalRecolor(o.px);else lutRecolor(o.px);
  o.g.putImageData(o.px,0,0);return{url:o.c.toDataURL('image/png'),stats:o.px.stats||stats}}
 async function buildLemon(){
  const out={},r0=await convert(ORIG.red,'rose');out.red=r0.url;const st=r0.stats;
@@ -3948,7 +3948,7 @@ async function buildLemon(){
  return out}
 async function buildApricot(){
  const out={};
- out.red=(await convert(ORIG.red,'apricotSmall')).url;out.garden=(await convert(ORIG.red,'apricotSoft')).url;out.gardenP=(await convert(ORIG.white,'limeOld')).url;
+ out.red=(await convert(ORIG.red,'apricotMid')).url;out.garden=(await convert(ORIG.red,'apricotSoft')).url;out.gardenP=(await convert(ORIG.white,'limeOld')).url;
  out.white=(await convert(ORIG.white,'lime')).url;
  for(let i=0;i<4;i++){out['rp'+i]=(await convert(ORIG['rp'+i],'apricot')).url;out['wp'+i]=(await convert(ORIG['wp'+i],'limePetal')).url}
  return out}
