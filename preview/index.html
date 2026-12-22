@@ -3922,7 +3922,7 @@ function apricotRecolor(px,small){
 function limePollen(d,q){const [h,s]=hsvPx(d,q);return Math.min(1,Math.max(0,(h-18)/8))*Math.min(1,Math.max(0,(85-h)/8))*Math.min(1,Math.max(0,(s-.3)/.15))}
 function limeRecolor(px,S,span,prev){
  const d=px.data,n=d.length/4,ls=[],pw=new Float32Array(n);
- const ol=!S||prev,kr=prev?.62:.55,oc=prev?[92,170,6]:[96,176,8];S=S||[[160,212,52],[218,244,140],[255,255,255]];span=span||.34;
+ const ol=!S||prev,kr=prev?.62:.55,oc=prev?[92,170,6]:[96,176,8];S=S||[[160,212,52],[218,244,140],[250,253,245]];span=span||.34;
  for(let i=0;i<n;i++){if(d[i*4+3]<1)continue;pw[i]=limePollen(d,i*4);if(d[i*4+3]>=128&&pw[i]<.5)ls.push((d[i*4]+d[i*4+1]+d[i*4+2])/765)}
  ls.sort((a,b)=>a-b);
  const hi=ls.length?ls[Math.min(ls.length-1,Math.floor(ls.length*.97))]:1;
