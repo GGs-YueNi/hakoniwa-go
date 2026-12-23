@@ -4008,16 +4008,17 @@ const SORA_THEMES={
  astral:{nebula:null},
  emerald:{
   names:['','ミントの星','アクアの星'],
-  stone:{1:[120,240,196],2:[90,220,245]},
-  glow:{1:[96,235,190],2:[75,210,255]},
-  nebula:{1:'86,245,184',2:'82,214,255'},nebulaAlpha:{1:.26,2:.26},
-  board:[54,176,154]
+  stone:{1:[120,240,196],2:[70,210,250]},
+  glow:{1:[96,235,190],2:[60,200,255]},
+  nebula:{1:'86,245,184',2:'72,208,255'},nebulaAlpha:{1:.26,2:.26},
+  board:[26,180,160]
  },
  wisteria:{
   names:['','紫の星','藤の星'],
-  stone:{1:[178,96,214],2:[160,125,235]},
-  glow:{1:[195,110,235],2:[172,142,252]},
-  nebula:{1:'215,132,250',2:'165,145,255'},nebulaAlpha:{1:.26,2:.26}
+  stone:{1:[178,96,214],2:[172,142,246]},
+  glow:{1:[195,110,235],2:[180,150,255]},
+  nebula:{1:'215,132,250',2:'172,155,255'},nebulaAlpha:{1:.26,2:.26},
+  board:[100,92,205]
  }
 };
 window.SORA_THEME=SORA_THEMES.astral;
@@ -4035,8 +4036,10 @@ function themeRecolor(px,rgb,kind){
   const q=i*4;if(d[q+3]<1)continue;
   const [,s,v]=hsvPx(d,q);
   if(v>.985&&s<.025)continue;
-  const white=Math.min(1,Math.max(0,(v-.84)/.16));
-  const ns=kind==='glow'
+  const white=Math.min(1,Math.max(0,(v-.92)/.08));
+  const ns=kind==='board'
+   ?Math.max(s*.86,ts*.68)
+   :kind==='glow'
    ?Math.max(s*.75,ts*(1-white)*(.55+.45*(1-v)))
    :Math.max(s*.92,ts*(1-white)*(.18+.82*Math.pow(1-v,.8)));
   hsvSet(d,q,th,Math.min(1,ns),v);
@@ -4047,7 +4050,7 @@ async function loadSoraBase(){
  ensurePhotoStones();
  await Promise.all([1,2].map(c=>new Promise(res=>{const im=photoStones[c];if(im.complete&&im.naturalWidth)return res();im.addEventListener('load',res,{once:true});im.addEventListener('error',res,{once:true});})));
  await approvedSoraGlowReady;
- return {stones:{1:photoStones[1],2:photoStones[2]},glows:{1:approvedSoraGlowImages[1],2:approvedSoraGlowImages[2]}};
+ return {stones:{1:photoStones[1],2:photoStones[2]},glows:{1:approvedSoraGlowImages[1],2:approvedSoraGlowImages[2]},board:await loadImg(ASSETS.soraBoard)};
 }
 async function recolorSoraImage(im,rgb,kind){
  const o=readPx(im);themeRecolor(o.px,rgb,kind);o.g.putImageData(o.px,0,0);
@@ -4059,6 +4062,7 @@ async function buildSoraTheme(name){
   out.stones[c]=await recolorSoraImage(soraBase.stones[c],t.stone[c],'stone');
   out.glows[c]=await recolorSoraImage(soraBase.glows[c],t.glow[c],'glow');
  }
+ if(t.board)out.board=await recolorSoraImage(soraBase.board,t.board,'board');
  return out;
 }
 async function applySoraPreset(name,persist=true){
@@ -4067,7 +4071,10 @@ async function applySoraPreset(name,persist=true){
   if(!soraBase)soraBase=await loadSoraBase();
   const assets=name==='astral'?soraBase:(soraCache[name]||(soraCache[name]=await buildSoraTheme(name)));
   for(const c of [1,2]){photoStones[c]=assets.stones[c];approvedSoraGlowImages[c]=assets.glows[c];}
-  window.SORA_THEME=SORA_THEMES[name];soraCurrent=name;nebulaDirty=true;
+  if(assets.board)images.soraBoard=assets.board;else images.soraBoard=soraBase.board;
+  window.SORA_THEME=SORA_THEMES[name];soraCurrent=name;nebulaDirty=true;layerSize=0;
+  document.body.classList.toggle('theme-sora-emerald',name==='emerald');
+  document.body.classList.toggle('theme-sora-wisteria',name==='wisteria');
   if(persist)try{localStorage.setItem(SORA_KEY,name)}catch(e){}
   if(typeof syncStartWorld==='function')syncStartWorld();
   if(typeof refresh==='function')refresh();
