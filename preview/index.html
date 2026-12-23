@@ -776,7 +776,7 @@ function syncStartWorld(){
  if(soraMode)ensurePhotoStones();
  document.querySelector('.panel-title').textContent=soraMode?'箱の手帳':'庭の手帳';
  syncHintWorld();
- const blue=soraMode?'青い星':'薔薇',white=soraMode?'白い星':'芍薬';
+ const soraN=displayNames(),blue=soraMode?soraN[1]:'薔薇',white=soraMode?soraN[2]:'芍薬';
  $('#pickRed').src=soraMode?photoStones[1].src:ASSETS.red;$('#pickWhite').src=soraMode?photoStones[2].src:ASSETS.white;
  $('#pickRed').alt=blue;$('#pickWhite').alt=white;$('#pickRedName').textContent=blue+' · 先手';$('#pickWhiteName').textContent=white+' · 後手';
  $('#startTitle').textContent=soraMode?'箱を作る':'庭に入る';$('#startSizeLabel').textContent=soraMode?'箱の広さ':'庭の広さ';$('#settingSizeLabel').textContent=soraMode?'箱の広さ':'庭の広さ'; $('#stonePresets').hidden=soraMode;if($('#soraPresets'))$('#soraPresets').hidden=!soraMode;
@@ -1117,14 +1117,14 @@ function snapshot(){return {b:b.slice(),turn,ko,last,passes,caps:caps.slice(),mo
 function levelNames(){return [...document.querySelectorAll("#level option")].map(o=>o.textContent)}
 
 const soraNames=['','青い星','白い星'];
-function displayNames(){return soraMode?soraNames:names;}
+function displayNames(){return soraMode?(window.SORA_THEME&&window.SORA_THEME.names?window.SORA_THEME.names:soraNames):names;}
 function syncPlayerIdentity(){if(soraMode)ensurePhotoStones();
  for(const [imageId,nameId,c,who] of [['#myImg','#myName',human,'あなた・'],['#cpuImg','#cpuName',3-human,levelNames()[+$('#level').value]+'・']]){
-  const image=$(imageId),name=$(nameId),src=soraMode?photoStones[c].src:ASSETS[c===1?'red':'white'];if(image.src!==src)image.src=src;image.style.width=image.style.height=soraMode?'29px':'';image.dataset.color=String(c);image.alt=soraMode?(c===1?'先攻の青い星':'後攻の白い星'):(c===1?'薔薇':'芍薬');name.textContent=who+displayNames()[c];name.title=soraMode?(c===1?'先攻・青い星':'後攻・白い星'):displayNames()[c];
+  const image=$(imageId),name=$(nameId),src=soraMode?photoStones[c].src:ASSETS[c===1?'red':'white'];if(image.src!==src)image.src=src;image.style.width=image.style.height=soraMode?'29px':'';image.dataset.color=String(c);image.alt=soraMode?((c===1?'先攻の':'後攻の')+displayNames()[c]):(c===1?'薔薇':'芍薬');name.textContent=who+displayNames()[c];name.title=soraMode?(c===1?'先攻・青い星':'後攻・白い星'):displayNames()[c];
  }
 
  if(soraMode){$('#myMove').textContent='取った星 '+caps[human]+'個';$('#cpuMove').textContent='取った星 '+caps[3-human]+'個';}
- document.querySelector('#scoreStrip .rose .sc-name').textContent=soraMode?'青い星':'薔薇';document.querySelector('#scoreStrip .peony .sc-name').textContent=soraMode?'白い星':'芍薬';
+ document.querySelector('#scoreStrip .rose .sc-name').textContent=soraMode?displayNames()[1]:'薔薇';document.querySelector('#scoreStrip .peony .sc-name').textContent=soraMode?displayNames()[2]:'芍薬';
 }
 
 function refresh(){syncPlayerIdentity();$('#status').textContent=end?(completionPhase==='land'?(soraMode?('タップで箱が完成します。'):'タップで陣地に花が咲きます'):(completionPhase==='bloom'?(soraMode?('今日は'+displayNames()[endWinner]+'が強く輝きました。'):'今日は'+displayNames()[endWinner]+'が多く咲きました。'):'')):displayNames()[human]+(soraMode?'を置いてください。':'を植えてください。');if(soraFinalTask)$('#status').textContent=soraMode?'銀河を探索中です':'庭を観察中です';document.body.classList.toggle('busy',busy);$('#pass').disabled=end||busy||!started;$('#undo').disabled=!hist.length;$('#complete').disabled=end||!started;$('#legend').innerHTML=N+'路－'+(soraMode?'白い星':'芍薬')+'はコミ'+komi()+'点<br>'+(soraMode?'日本ルール:囲った地＋取った星':'中国ルール:囲った地＋残った花');fitLayout();updatePendingPrompt();}
@@ -3799,7 +3799,7 @@ close.addEventListener('click',function(){dlg.close();});
  updatePhoneMode();
 })();
 </script>
-<style id="stone-preset-style">.two.three{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr)}.two.three:has(#stonePresets[hidden]):has(#soraPresets[hidden]){grid-template-columns:1fr 1fr}#stonePresets[hidden],#soraPresets[hidden]{display:none}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose{background:#fbf4c6}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony{background:#fde4de}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#7a6408}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#b85d56}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.rose{background:#ffe9d2}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.peony{background:#f1fadc}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#a8480a}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#5d8a1c}.two.three select{padding-left:6px;padding-right:2px}@media(max-width:419px){.two.three{gap:4px}.two.three select{font-size:12px;padding-left:3px;padding-right:1px}}</style>
+<style id="stone-preset-style">.two.three{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr)}.two.three:has(#stonePresets[hidden]):has(#soraPresets[hidden]){grid-template-columns:1fr 1fr}#stonePresets[hidden],#soraPresets[hidden]{display:none}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose{background:#fbf4c6}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony{background:#fde4de}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#7a6408}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#b85d56}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.rose{background:#ffe9d2}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.peony{background:#f1fadc}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#a8480a}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#5d8a1c}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.rose{background:#d8f7e9}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.peony{background:#d6f1ff}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#17845f}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#147b9c}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.rose{background:#f0def8}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.peony{background:#e5e1ff}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#8744a5}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#5662b4}.two.three select{padding-left:6px;padding-right:2px}@media(max-width:419px){.two.three{gap:4px}.two.three select{font-size:12px;padding-left:3px;padding-right:1px}}</style>
 <script id="stone-preset">
 (()=>{
 
@@ -4007,14 +4007,17 @@ const SORA_KEY='sorabakoStonePreset';
 const SORA_THEMES={
  astral:{nebula:null},
  emerald:{
+  names:['','ミントの星','アクアの星'],
   stone:{1:[120,240,196],2:[90,220,245]},
   glow:{1:[96,235,190],2:[75,210,255]},
-  nebula:{1:'86,245,184',2:'82,214,255'},nebulaAlpha:{1:.26,2:.26}
+  nebula:{1:'86,245,184',2:'82,214,255'},nebulaAlpha:{1:.26,2:.26},
+  board:[54,176,154]
  },
  wisteria:{
-  stone:{1:[200,142,225],2:[145,165,240]},
-  glow:{1:[205,135,240],2:[135,160,255]},
-  nebula:{1:'218,146,255',2:'135,160,255'},nebulaAlpha:{1:.26,2:.26}
+  names:['','紫の星','藤の星'],
+  stone:{1:[178,96,214],2:[160,125,235]},
+  glow:{1:[195,110,235],2:[172,142,252]},
+  nebula:{1:'215,132,250',2:'165,145,255'},nebulaAlpha:{1:.26,2:.26}
  }
 };
 window.SORA_THEME=SORA_THEMES.astral;
