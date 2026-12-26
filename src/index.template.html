@@ -3492,7 +3492,13 @@ function buildDarkNebula(w){
   grad.addColorStop(1,'rgba('+col+',0)');
   d.fillStyle=grad;d.beginPath();d.arc(x,y,r,0,Math.PI*2);d.fill();
  }
- d.save();d.globalCompositeOperation='destination-out';for(const [p,c] of territoryCells)if(c===1){const x=PAD+p%N*STEP,y=PAD+(p/N|0)*STEP,r=STEP*.78,g=d.createRadialGradient(x,y,STEP*.42,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=g;d.fillRect(x-r,y-r,r*2,r*2);}d.restore();darkNebulaSize=w;
+ d.save();d.globalCompositeOperation='destination-out';for(const [p,c] of territoryCells)if(c===1){const x=PAD+p%N*STEP,y=PAD+(p/N|0)*STEP,r=STEP*.78,g=d.createRadialGradient(x,y,STEP*.42,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=g;d.fillRect(x-r,y-r,r*2,r*2);}d.restore();
+ if(veil){
+  d.save();d.globalCompositeOperation='destination-out';d.fillStyle='#000';
+  for(const p of clearedLines){const x=PAD+p%N*STEP,y=PAD+(p/N|0)*STEP;d.fillRect(x-STEP*.5,y-STEP*.5,STEP,STEP);}
+  d.restore();
+ }
+ darkNebulaSize=w;
 }
 const photoStones={1:new Image(),2:new Image()};
 let photoStonesLoaded=false;
@@ -3505,7 +3511,7 @@ function ensurePhotoStones(){
 const soraGridLayer=document.createElement('canvas');let soraGridKey='';
 let displayCleared=new Set(),displayTimer=null;
 let soraClearedPrev=new Set();
-function scheduleDisplayGrid(){clearTimeout(displayTimer);displayCleared=new Set(clearedLines);nebulaDirty=true;}
+function scheduleDisplayGrid(){clearTimeout(displayTimer);displayCleared=new Set(clearedLines);nebulaDirty=true;if(window.SORA_THEME&&window.SORA_THEME.darkVeil)darkNebulaSize=0;}
 function drawSoraGrid(w){
  if(soraGridLayer.width!==w||soraGridLayer.height!==w||soraGridKey!==w+'|'+N){soraGridLayer.width=soraGridLayer.height=w;const d=soraGridLayer.getContext('2d');d.drawImage(boardLayer,0,0);soraGridKey=w+'|'+N;soraClearedPrev=new Set();}
  const d=soraGridLayer.getContext('2d');
@@ -4026,8 +4032,8 @@ const SORA_THEMES={
  astral:{nebula:null},
  emerald:{
   names:['','ミントの星','アクアの星'],
-  stone:{1:[120,240,196],2:[75,188,255]},
-  glow:{1:[120,240,196],2:[100,195,255]},
+  stone:{1:[75,225,199],2:[75,188,255]},
+  glow:{1:[75,225,199],2:[100,195,255]},
   light:{1:'88,255,198',2:'205,238,255'},
   nebula:{1:'86,245,184',2:'205,237,255'},nebulaAlpha:{1:.26,2:.26},
   boardSrc:"@@ASSET:sora/board_bg_emerald.png:image/png@@"
@@ -4035,8 +4041,8 @@ const SORA_THEMES={
  wisteria:{
   names:['','紫の星','藤の星'],
   stone:{1:[120,100,220],2:[185,140,242]},
-  glow:{1:[120,100,220],2:[220,213,233]},glowAlpha:{2:.22},glowBlend:'source-over',darkVeil:{color:'4,8,24',alpha:.24},
-  light:{1:'215,120,255',2:'178,148,255'},
+  glow:{1:[120,100,220],2:[220,213,233]},glowAlpha:{2:.38},glowBlend:'source-over',darkVeil:{color:'4,8,24',alpha:.24},
+  light:{1:'120,100,220',2:'178,148,255'},
   nebula:{1:'112,65,155',2:'218,208,238'},nebulaAlpha:{1:.22,2:.26},nebulaBlend:{1:'source-over'},
   boardSrc:"@@ASSET:sora/board_bg_wisteria.png:image/png@@"
  }
