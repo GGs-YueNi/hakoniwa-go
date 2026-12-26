@@ -782,6 +782,8 @@ function syncStartWorld(){
  $('#startTitle').textContent=soraMode?'箱を作る':'庭に入る';$('#startSizeLabel').textContent=soraMode?'箱の広さ':'庭の広さ';$('#settingSizeLabel').textContent=soraMode?'箱の広さ':'庭の広さ'; $('#stonePresets').hidden=soraMode;if($('#soraPresets'))$('#soraPresets').hidden=!soraMode;
  $('#startRule').innerHTML=soraMode?'星で囲んで、星域を広げましょう。<br>日本ルール：地＋取った星（後手は＋コミ点）で比べます。<br>終局時の死に石はゲーム側で判定します。':'花で囲んで、庭を広げましょう。<br>中国ルール：残った花＋囲んだ陣地（後手は＋コミ点）で比べます。<br>取った花の数は勝敗に影響しません。';
  $('#begin').textContent=soraMode?'この箱で始める':'この庭で始める';
+ $('#begin').disabled=!!(soraMode&&!window.soraPresetReady);
+ if(soraMode&&!window.soraPresetReady)$('#begin').textContent='星を読み込み中…';
  $('#confirmComplete h2').textContent=soraMode?'箱を完成させますか？':'庭を完成させますか？';
  $('#confirmComplete p').innerHTML=soraMode?'現在の盤面を集計し、陣地を確認します。<br>その後のタップで箱が完成します。':'これで庭を完成させます。<br>現在の盤面を集計して、結果を表示します。';
  $('#confirmCompleteBtn').textContent=soraMode?'箱を完成させる':'庭を完成させる';
@@ -3156,7 +3158,7 @@ $('#sound').onclick=()=>{enabled=!enabled;$('#sound').textContent='効果音：'
 
 
 const soraLightCache=new Map();
-function getSoraLightSprite(c){if(soraLightCache.has(c))return soraLightCache.get(c);const canvas=document.createElement('canvas');canvas.width=canvas.height=192;const g=canvas.getContext('2d'),m=96,col=c===1?'58,156,255':'255,255,255';const halo=g.createRadialGradient(m,m,0,m,m,88);halo.addColorStop(0,'rgba(255,255,255,1)');halo.addColorStop(.055,'rgba(255,255,255,.98)');halo.addColorStop(.16,'rgba('+col+',.77)');halo.addColorStop(.36,'rgba('+col+',.26)');halo.addColorStop(.7,'rgba('+col+',.055)');halo.addColorStop(1,'rgba('+col+',0)');g.fillStyle=halo;g.fillRect(0,0,192,192);g.globalCompositeOperation='lighter';for(const [angle,length,width,alpha] of [[0,84,5,.72],[Math.PI/2,84,5,.72],[Math.PI/4,49,2,.22],[-Math.PI/4,49,2,.22]]){g.save();g.translate(m,m);g.rotate(angle);const ray=g.createLinearGradient(-length,0,length,0);ray.addColorStop(0,'rgba('+col+',0)');ray.addColorStop(.42,'rgba('+col+','+alpha*.2+')');ray.addColorStop(.49,'rgba(255,255,255,'+alpha+')');ray.addColorStop(.5,'rgba(255,255,255,'+alpha+')');ray.addColorStop(.51,'rgba(255,255,255,'+alpha+')');ray.addColorStop(.58,'rgba('+col+','+alpha*.2+')');ray.addColorStop(1,'rgba('+col+',0)');g.fillStyle=ray;g.fillRect(-length,-width/2,length*2,width);g.restore();}soraLightCache.set(c,canvas);return canvas;}
+function getSoraLightSprite(c){const col=(window.SORA_THEME&&window.SORA_THEME.light&&window.SORA_THEME.light[c])||(c===1?'58,156,255':'255,255,255');if(soraLightCache.has(col))return soraLightCache.get(col);const canvas=document.createElement('canvas');canvas.width=canvas.height=192;const g=canvas.getContext('2d'),m=96;const halo=g.createRadialGradient(m,m,0,m,m,88);halo.addColorStop(0,'rgba(255,255,255,1)');halo.addColorStop(.055,'rgba(255,255,255,.98)');halo.addColorStop(.16,'rgba('+col+',.77)');halo.addColorStop(.36,'rgba('+col+',.26)');halo.addColorStop(.7,'rgba('+col+',.055)');halo.addColorStop(1,'rgba('+col+',0)');g.fillStyle=halo;g.fillRect(0,0,192,192);g.globalCompositeOperation='lighter';for(const [angle,length,width,alpha] of [[0,84,5,.72],[Math.PI/2,84,5,.72],[Math.PI/4,49,2,.22],[-Math.PI/4,49,2,.22]]){g.save();g.translate(m,m);g.rotate(angle);const ray=g.createLinearGradient(-length,0,length,0);ray.addColorStop(0,'rgba('+col+',0)');ray.addColorStop(.42,'rgba('+col+','+alpha*.2+')');ray.addColorStop(.49,'rgba(255,255,255,'+alpha+')');ray.addColorStop(.5,'rgba(255,255,255,'+alpha+')');ray.addColorStop(.51,'rgba(255,255,255,'+alpha+')');ray.addColorStop(.58,'rgba('+col+','+alpha*.2+')');ray.addColorStop(1,'rgba('+col+',0)');g.fillStyle=ray;g.fillRect(-length,-width/2,length*2,width);g.restore();}soraLightCache.set(col,canvas);return canvas;}
 
 const APPROVED_SORA_GLOW={"1":"@@ASSET:sora/glow_blue.png:image/png@@","2":"@@ASSET:sora/glow_white.png:image/png@@"};
 const approvedSoraGlowImages={};
@@ -3799,7 +3801,7 @@ close.addEventListener('click',function(){dlg.close();});
  updatePhoneMode();
 })();
 </script>
-<style id="stone-preset-style">.two.three{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr)}.two.three:has(#stonePresets[hidden]):has(#soraPresets[hidden]){grid-template-columns:1fr 1fr}#stonePresets[hidden],#soraPresets[hidden]{display:none}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose{background:#fbf4c6}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony{background:#fde4de}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#7a6408}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#b85d56}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.rose{background:#ffe9d2}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.peony{background:#f1fadc}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#a8480a}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#5d8a1c}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.rose{background:#d8f7e9}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.peony{background:#d6f1ff}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#17845f}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#147b9c}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.rose{background:#f0def8}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.peony{background:#e5e1ff}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#8744a5}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#5662b4}.two.three select{padding-left:6px;padding-right:2px}@media(max-width:419px){.two.three{gap:4px}.two.three select{font-size:12px;padding-left:3px;padding-right:1px}}</style>
+<style id="stone-preset-style">body.sora-mode.sora-assets-loading :is(#pickRed,#pickWhite,#myImg,#cpuImg){visibility:hidden}.two.three{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr)}.two.three:has(#stonePresets[hidden]):has(#soraPresets[hidden]){grid-template-columns:1fr 1fr}#stonePresets[hidden],#soraPresets[hidden]{display:none}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose{background:#fbf4c6}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony{background:#fde4de}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#7a6408}body.theme-lemon:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#b85d56}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.rose{background:#ffe9d2}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.peony{background:#f1fadc}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#a8480a}body.theme-apricot:not(.sora-mode) #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#5d8a1c}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.rose{background:#d8f7e9}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.peony{background:#d6f1ff}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#17845f}body.sora-mode.theme-sora-emerald #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#147b9c}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.rose{background:#f0def8}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.peony{background:#e5e1ff}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.rose :is(.sc-name,.sc-score){color:#8744a5}body.sora-mode.theme-sora-wisteria #scoreStrip .score-card.peony :is(.sc-name,.sc-score){color:#5662b4}.two.three select{padding-left:6px;padding-right:2px}@media(max-width:419px){.two.three{gap:4px}.two.three select{font-size:12px;padding-left:3px;padding-right:1px}}</style>
 <script id="stone-preset">
 (()=>{
 
@@ -3956,8 +3958,9 @@ async function buildApricot(){
  for(let i=0;i<4;i++){out['rp'+i]=(await convert(ORIG['rp'+i],'apricot')).url;out['wp'+i]=(await convert(ORIG['wp'+i],'limePetal')).url}
  return out}
 function syncUi(){
- ['#pickRed','#homeRed'].forEach(q=>{const e=document.querySelector(q);if(e)e.src=ASSETS.red});
- ['#pickWhite','#homeWhite'].forEach(q=>{const e=document.querySelector(q);if(e)e.src=ASSETS.white});
+ ['#homeRed'].forEach(q=>{const e=document.querySelector(q);if(e)e.src=ASSETS.red});
+ ['#homeWhite'].forEach(q=>{const e=document.querySelector(q);if(e)e.src=ASSETS.white});
+ if(!soraMode){document.querySelector('#pickRed').src=ASSETS.red;document.querySelector('#pickWhite').src=ASSETS.white;}
  try{refresh()}catch(e){}
  try{if(typeof layerSize!=='undefined'&&cv&&cv.width)layerSize=0}catch(e){}
  try{requestAnimationFrame(render)}catch(e){}}
@@ -4010,18 +4013,22 @@ const SORA_THEMES={
   names:['','ミントの星','アクアの星'],
   stone:{1:[120,240,196],2:[70,210,250]},
   glow:{1:[96,235,190],2:[60,200,255]},
+  light:{1:'88,255,198',2:'58,202,255'},
   nebula:{1:'86,245,184',2:'72,208,255'},nebulaAlpha:{1:.26,2:.26},
-  board:[26,180,160]
+  boardSrc:"@@ASSET:sora/board_bg_emerald.png:image/png@@"
  },
  wisteria:{
   names:['','紫の星','藤の星'],
   stone:{1:[178,96,214],2:[172,142,246]},
   glow:{1:[195,110,235],2:[180,150,255]},
+  light:{1:'215,120,255',2:'178,148,255'},
   nebula:{1:'215,132,250',2:'172,155,255'},nebulaAlpha:{1:.26,2:.26},
-  board:[100,92,205]
+  boardSrc:"@@ASSET:sora/board_bg_wisteria.png:image/png@@"
  }
 };
 window.SORA_THEME=SORA_THEMES.astral;
+window.soraPresetReady=false;
+document.body.classList.add('sora-assets-loading');
 const soraSel=document.getElementById('soraPresetSelect');
 let soraCurrent='astral',soraBusy=false,soraBase=null;
 const soraCache={};
@@ -4037,9 +4044,7 @@ function themeRecolor(px,rgb,kind){
   const [,s,v]=hsvPx(d,q);
   if(v>.985&&s<.025)continue;
   const white=Math.min(1,Math.max(0,(v-.92)/.08));
-  const ns=kind==='board'
-   ?Math.max(s*.86,ts*.68)
-   :kind==='glow'
+  const ns=kind==='glow'
    ?Math.max(s*.75,ts*(1-white)*(.55+.45*(1-v)))
    :Math.max(s*.92,ts*(1-white)*(.18+.82*Math.pow(1-v,.8)));
   hsvSet(d,q,th,Math.min(1,ns),v);
@@ -4062,11 +4067,11 @@ async function buildSoraTheme(name){
   out.stones[c]=await recolorSoraImage(soraBase.stones[c],t.stone[c],'stone');
   out.glows[c]=await recolorSoraImage(soraBase.glows[c],t.glow[c],'glow');
  }
- if(t.board)out.board=await recolorSoraImage(soraBase.board,t.board,'board');
+ if(t.boardSrc){out.board=await loadImg(t.boardSrc);if(!out.board)throw new Error('宙箱の背景画像を読み込めませんでした');}
  return out;
 }
 async function applySoraPreset(name,persist=true){
- if(!SORA_THEMES[name]||soraBusy)return;soraBusy=true;if(soraSel)soraSel.disabled=true;
+ if(!SORA_THEMES[name]||soraBusy)return;soraBusy=true;window.soraPresetReady=false;document.body.classList.add('sora-assets-loading');if(soraMode)syncStartWorld();if(soraSel)soraSel.disabled=true;
  try{
   if(!soraBase)soraBase=await loadSoraBase();
   const assets=name==='astral'?soraBase:(soraCache[name]||(soraCache[name]=await buildSoraTheme(name)));
@@ -4076,6 +4081,7 @@ async function applySoraPreset(name,persist=true){
   document.body.classList.toggle('theme-sora-emerald',name==='emerald');
   document.body.classList.toggle('theme-sora-wisteria',name==='wisteria');
   if(persist)try{localStorage.setItem(SORA_KEY,name)}catch(e){}
+  window.soraPresetReady=true;document.body.classList.remove('sora-assets-loading');
   if(typeof syncStartWorld==='function')syncStartWorld();
   if(typeof refresh==='function')refresh();
  }catch(e){console.error(e)}finally{soraBusy=false;if(soraSel)soraSel.disabled=false;if(soraSel)soraSel.value=soraCurrent}
