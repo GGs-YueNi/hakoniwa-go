@@ -3557,7 +3557,7 @@ if(animate)particles=particles.filter(p=>p.t<p.life);for(let p of particles){if(
 if(!end&&started&&!shareMode){for(const target of atariFlowerTargets()){const i=target.i,x=PAD+i%N*STEP,y=PAD+(i/N|0)*STEP,both=target.danger&&target.capture,offset=both?STEP*.19:0,up=both?STEP*.11:0;if(both){cx.save();cx.strokeStyle='#fff7d9';cx.lineWidth=.0018;cx.beginPath();cx.moveTo(x-offset,y+up);cx.lineTo(x,y);cx.lineTo(x+offset,y-up);cx.stroke();cx.fillStyle='#fff7d9';cx.fillRect(x-STEP*.025,y-STEP*.025,STEP*.05,STEP*.05);cx.restore()}if(soraMode){if(target.danger)drawSoraComet(cx,x-offset,y+up,STEP*1.10,'danger');if(target.capture)drawSoraComet(cx,x+offset,y-up,STEP*1.10,'capture');}else{if(target.danger)drawButterfly(images.butterflyBlue||images.butterfly,x-offset,y+up,STEP*.96,-.08,perchedWing(now,i+7),.99);if(target.capture)drawButterfly(images.butterflyYellow||images.butterfly,x+offset,y-up,STEP*.96,-.34,perchedWing(now,i),.97)}}}
 for(const {q,p} of visButterflies){const flap=quiet?.86:.73+.26*Math.cos(now*.0021+q.phase),opacity=1;drawButterfly(images[q.kind==='blue'?'butterflyBlue':'butterflyYellow']||images.butterfly,p.x,p.y,q.size,p.heading+Math.sin(now*.0007+q.phase)*.028,flap,opacity)}
 
-if(passLabel&&!shareMode){let age=now-passLabel.t;if(age<passLabel.life){cx.save();cx.fillStyle='#263f32';cx.strokeStyle='#d2bd83';cx.lineWidth=.003;cx.beginPath();cx.roundRect(.32,.42,.36,.15,.025);cx.fill();cx.stroke();cx.textAlign='center';cx.textBaseline='middle';cx.font='600 .057px serif';cx.fillStyle=soraMode?(passLabel.c===1?'#399aff':'#c0c7d0'):(document.body.classList.contains('theme-lemon')?(passLabel.c===1?'#ffb05c':'#ff9ec9'):document.body.classList.contains('theme-apricot')?(passLabel.c===1?'#ffa64d':'#d6f27a'):(passLabel.c===1?'#ff9196':'#fffdf3'));cx.fillText('パス',.5,.495);cx.restore()}else passLabel=null}if(patternLabel&&now-patternLabel.t>2100){$('#pattern').textContent='';patternLabel=null}
+if(passLabel&&!shareMode){let age=now-passLabel.t;if(age<passLabel.life){cx.save();cx.fillStyle='#263f32';cx.strokeStyle='#d2bd83';cx.lineWidth=.003;cx.beginPath();cx.roundRect(.32,.42,.36,.15,.025);cx.fill();cx.stroke();cx.textAlign='center';cx.textBaseline='middle';cx.font='600 .057px serif';cx.fillStyle=soraMode?((window.SORA_THEME&&window.SORA_THEME.light)?'rgb('+window.SORA_THEME.light[passLabel.c]+')':(passLabel.c===1?'#399aff':'#c0c7d0')):(document.body.classList.contains('theme-lemon')?(passLabel.c===1?'#ffb05c':'#ff9ec9'):document.body.classList.contains('theme-apricot')?(passLabel.c===1?'#ffa64d':'#d6f27a'):(passLabel.c===1?'#ff9196':'#fffdf3'));cx.fillText('パス',.5,.495);cx.restore()}else passLabel=null}if(patternLabel&&now-patternLabel.t>2100){$('#pattern').textContent='';patternLabel=null}
 paintSoraGold(dt,animate);
 if(soraMode&&end&&completionPhase==='bloom'&&soraFinal&&!soraFinal.committed&&landRevealTime>=SORA_SWEEP_SECONDS+SORA_FADE_SECONDS){b=soraFinal.clean.slice();soraFinal.committed=true;if(scoreDetailsOn)$('#scoreStrip').classList.add('show');$('#result').classList.add('show');refresh();}
 }
@@ -4032,16 +4032,16 @@ const SORA_THEMES={
  astral:{nebula:null},
  emerald:{
   names:['','ミントの星','アクアの星'],
-  stone:{1:[75,225,199],2:[125,215,255]},
-  glow:{1:[75,225,199],2:[125,215,255]},
-  light:{1:'88,255,198',2:'190,238,255'},
-  nebula:{1:'86,245,184',2:'190,232,255'},nebulaAlpha:{1:.26,2:.24},
+  stone:{1:[40,215,200],2:[150,226,255]},lift:{2:.22},
+  glow:{1:[40,215,200],2:[150,226,255]},
+  light:{1:'70,246,226',2:'205,242,255'},
+  nebula:{1:'60,240,215',2:'200,238,255'},nebulaAlpha:{1:.26,2:.24},
   boardSrc:"@@ASSET:sora/board_bg_emerald.png:image/png@@"
  },
  wisteria:{
   names:['','紫の星','藤の星'],
-  stone:{1:[82,90,232],2:[200,206,252]},
-  glow:{1:[82,90,232],2:[198,196,242]},
+  stone:{1:[82,90,232],2:[168,176,250]},
+  glow:{1:[104,116,255],2:[198,196,242]},glowAlpha:{1:1,2:1},
   light:{1:'96,108,244',2:'205,212,255'},
   nebula:{1:'76,88,214',2:'206,210,246'},nebulaAlpha:{1:.26,2:.26},
   boardSrc:"@@ASSET:sora/board_bg_wisteria.png:image/png@@"
@@ -4058,7 +4058,7 @@ function themeHsv(rgb){
  let h=0;if(d>1e-6){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
  return [h,mx?d/mx:0];
 }
-function themeRecolor(px,rgb,kind){
+function themeRecolor(px,rgb,kind,lift=0){
  const [th,ts]=themeHsv(rgb),d=px.data,n=d.length/4;
  let edgeBlend=null;
  if(kind==='tintedStone'){
@@ -4076,12 +4076,16 @@ function themeRecolor(px,rgb,kind){
    mask=next;
   }
  }
+ let avgH=0;
+ if(kind==='tintedStone'){let sx=0,sy=0;for(let i=0;i<n;i++){const q=i*4;if(d[q+3]<250)continue;const [hh0,ss,vv]=hsvPx(d,q);const wgt=ss*vv;sx+=Math.cos(hh0*Math.PI/180)*wgt;sy+=Math.sin(hh0*Math.PI/180)*wgt;}avgH=Math.atan2(sy,sx)*180/Math.PI;}
  let bodyV=0;
  if(edgeBlend){let sum=0,cnt=0;for(let i=0;i<n;i++){const q=i*4;if(d[q+3]<250||edgeBlend[i]>0)continue;const [,,vv]=hsvPx(d,q);if(vv<.9){sum+=vv;cnt++;}}bodyV=cnt?sum/cnt:0;}
  for(let i=0;i<n;i++){
   const q=i*4;if(d[q+3]<1)continue;
-  let [,s,v]=hsvPx(d,q);
+  let [oh,s,v]=hsvPx(d,q);
   if(edgeBlend&&edgeBlend[i]>0){const e=edgeBlend[i];v=v+Math.max(0,bodyV-v)*e;s=s*(1-e*.85);}
+  let hh=th;
+  if(kind==='tintedStone'){let dh=oh-avgH;dh=((dh+540)%360)-180;hh=th+Math.max(-45,Math.min(45,dh))*Math.min(1,s*3);}
   if(kind==='stone'&&v>.985&&s<.025)continue;
   const white=Math.min(1,Math.max(0,(v-.90)/.10));
   const ns=kind==='tintedStone'
@@ -4089,7 +4093,8 @@ function themeRecolor(px,rgb,kind){
    :kind==='glow'
    ?Math.max(s*.75,ts*(1-white*.55)*.92)
    :Math.max(s*.92,ts*(1-white)*(.18+.82*Math.pow(1-v,.8)));
-  hsvSet(d,q,th,Math.min(1,ns),v);
+  if(kind==='tintedStone'&&lift)v=v+(1-v)*lift*(1-white);
+  hsvSet(d,q,hh,Math.min(1,ns),v);
  }
  return px;
 }
@@ -4099,8 +4104,8 @@ async function loadSoraBase(){
  await approvedSoraGlowReady;
  return {stones:{1:photoStones[1],2:photoStones[2]},glows:{1:approvedSoraGlowImages[1],2:approvedSoraGlowImages[2]},board:images.soraBoard};
 }
-async function recolorSoraImage(im,rgb,kind){
- const o=readPx(im);themeRecolor(o.px,rgb,kind);o.g.putImageData(o.px,0,0);
+async function recolorSoraImage(im,rgb,kind,lift=0){
+ const o=readPx(im);themeRecolor(o.px,rgb,kind,lift);o.g.putImageData(o.px,0,0);
  const blob=await new Promise(resolve=>o.c.toBlob(resolve,'image/png'));
  if(!blob)throw new Error('星の変換画像を作成できませんでした');
  const url=URL.createObjectURL(blob);return loadImg(url)
@@ -4109,7 +4114,7 @@ async function buildSoraTheme(name){
  const t=SORA_THEMES[name],out={stones:{},glows:{}};
  await Promise.all([1,2].map(async c=>{
   [out.stones[c],out.glows[c]]=await Promise.all([
-   recolorSoraImage(soraBase.stones[c],t.stone[c],c===2?'tintedStone':'stone'),
+   recolorSoraImage(soraBase.stones[c],t.stone[c],c===2?'tintedStone':'stone',(t.lift&&t.lift[c])||0),
    recolorSoraImage(soraBase.glows[c],t.glow[c],'glow')]);
  }));
  out.boardReady=t.boardSrc?loadImg(t.boardSrc):Promise.resolve(soraBase.board);
