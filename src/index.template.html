@@ -4043,11 +4043,13 @@ function themeRecolor(px,rgb,kind){
  for(let i=0;i<n;i++){
   const q=i*4;if(d[q+3]<1)continue;
   const [,s,v]=hsvPx(d,q);
-  if(v>.985&&s<.025)continue;
+  if(kind!=='tintedStone'&&v>.985&&s<.025)continue;
   const white=Math.min(1,Math.max(0,(v-.92)/.08));
-  const highlight=Math.min(1,Math.max(0,(v-.975)/.025));
+  const hw=Math.min(1,Math.max(0,(v-.72)/.28));
+  const highlight=hw*hw*(3-2*hw);
+  const colorWeight=1-highlight*Math.pow(1-s,2);
   const ns=kind==='tintedStone'
-   ?Math.max(s*.92,ts*(1-highlight)*(.62+.38*(1-v)))
+   ?Math.min(1,Math.sqrt(Math.pow(s*.92,2)+Math.pow(ts*.70*colorWeight,2)))
    :kind==='glow'
    ?Math.max(s*.75,ts*(1-white)*(.55+.45*(1-v)))
    :Math.max(s*.92,ts*(1-white)*(.18+.82*Math.pow(1-v,.8)));
