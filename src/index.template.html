@@ -4062,7 +4062,7 @@ function themeRecolor(px,rgb,kind){
  const [th,ts]=themeHsv(rgb),d=px.data,n=d.length/4;
  let edgeBlend=null;
  if(kind==='tintedStone'){
-  const w=px.width,ht=px.height,band=Math.max(1,Math.round(Math.min(w,ht)*.006));
+  const w=px.width,ht=px.height,band=Math.max(1,Math.round(Math.min(w,ht)*.02));
   let mask=new Uint8Array(n);for(let i=0;i<n;i++)mask[i]=d[i*4+3]>=128?1:0;
   edgeBlend=new Float32Array(n);
   for(let i=0;i<n;i++)if(d[i*4+3]>0&&!mask[i])edgeBlend[i]=1;
@@ -4071,7 +4071,7 @@ function themeRecolor(px,rgb,kind){
    for(let y=0;y<ht;y++)for(let x=0;x<w;x++){
     const i=y*w+x;if(!mask[i])continue;
     if(x>0&&x<w-1&&y>0&&y<ht-1&&mask[i-1]&&mask[i+1]&&mask[i-w]&&mask[i+w])next[i]=1;
-    else edgeBlend[i]=1-step/band;
+    else edgeBlend[i]=Math.max(edgeBlend[i],1-step/band);
    }
    mask=next;
   }
@@ -4085,13 +4085,14 @@ function themeRecolor(px,rgb,kind){
   const highlight=hw*hw*(3-2*hw);
   const colorWeight=1-highlight*Math.pow(1-s,2);
   const ns=kind==='tintedStone'
-   ?Math.min(1,Math.sqrt(Math.pow(s*.92,2)+Math.pow(ts*.70*colorWeight,2)))
+   ?Math.max(s*.92,ts*(.60+.40*(1-v)))
    :kind==='glow'
    ?Math.max(s*.75,ts*(1-white)*(.55+.45*(1-v)))
    :Math.max(s*.92,ts*(1-white)*(.18+.82*Math.pow(1-v,.8)));
   const edge=edgeBlend?edgeBlend[i]:0;
-  const matchedSat=ns*(1-edge)+Math.min(ns,ts*.70*colorWeight)*edge;
-  hsvSet(d,q,th,Math.min(1,matchedSat),v);
+  const matchedSat=ns;
+  const rv=edge?v+(1-v)*.55*edge:v;
+  hsvSet(d,q,th,Math.min(1,matchedSat),rv);
  }
  return px;
 }
