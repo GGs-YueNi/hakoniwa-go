@@ -2,7 +2,9 @@
 
 | コード内の名前 | ファイル | bytes |
 |---|---|---|
-| soraBoard | sora/board_bg.webp | 579626 |
+| soraBoard | sora/board_bg.webp | 405080 |
+| SORA_THEMES.emerald.boardSrc | sora/board_bg_emerald.webp | 399968 |
+| SORA_THEMES.wisteria.boardSrc | sora/board_bg_wisteria.webp | 656832 |
 | bg | hana/board_bg.png | 793160 |
 | red | hana/stone_red.png | 237388 |
 | white | hana/stone_white.png | 237911 |
