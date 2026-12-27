@@ -1570,10 +1570,44 @@ function classifyRegion(a,r,l,deadline,maxStates=60000){
   const weakStones=[...forcedWeak];
   {const sealedInd=a.slice();for(const p of r.cells)if(!a[p])sealedInd[p]=3-r.c;const indLife=analyzeLife(sealedInd);
    for(const id of boundary){const st=l.chains[id].s[0];if(sealedInd[st]!==r.c||!indLife.alive.has(indLife.at.get(st)))for(const q of l.chains[id].s)if(!weakStones.includes(q))weakStones.push(q);}}
-  if(weakStones.length>8)return {safe:false,reason:'boundary_depends_on_region'};
+  let extraCells=[];
+  if(weakStones.length>8){
+   if(weakStones.length>120)return {safe:false,reason:'boundary_depends_on_region'};
+   const inR=new Set([...r.cells,...weakStones]),exSeen=new Set();let bad=false;
+   for(const sp of weakStones)for(const q of adj(sp)){
+    if(inR.has(q))continue;
+    if(!a[q]){if(exSeen.has(q))continue;const rg=region(a,q);if(rg.colors.size!==1||!rg.colors.has(r.c)||!rg.cells.every(p=>a[p]===0)){bad=true;break;}for(const p of rg.cells){exSeen.add(p);extraCells.push(p);}}
+   }
+   if(bad||r.cells.length+extraCells.length>16||extraCells.some(p=>r.cells.includes(p)))return {safe:false,reason:'boundary_depends_on_region'};
+   const sealedExt=new Set([...extraCells,...r.cells]);
+   for(const sp of weakStones)for(const q of adj(sp))if(!a[q]&&!sealedExt.has(q))return {safe:false,reason:'boundary_depends_on_region'};
+  }
   const rdl=(typeof document==='undefined')?Math.max(deadline,Date.now()+1500):deadline;
-  const verdict=(()=>{
-   const R=[...r.cells,...weakStones],n=R.length,idx=new Map(R.map((p,i)=>[p,i]));
+  const verdict=extraCells.length?(()=>{
+   const intr=3-r.c,memoE=new Map();let nodesE=0;const budgetE=Math.min(45,(deadline-Date.now())/3);if(budgetE<8)return 'unknown';const rdlE=Date.now()+budgetE;
+   const gone=bd=>weakStones.some(p=>bd[p]!==r.c);
+   const E=[...r.cells,...extraCells];
+   const solveE=(bd,turn,passes,prev)=>{
+    if(gone(bd))return true;
+    if(passes>=2)return E.some(p=>bd[p]===intr);
+    if(++nodesE>60000||((nodesE&63)===0&&Date.now()>rdlE))throw new Error('limit');
+    const bk=bd.join('');
+    const k=bk+turn+passes+(turn!==intr?prev:'');
+    if(memoE.has(k))return memoE.get(k);
+    memoE.set(k,false);
+    const opp=3-turn;let res=(turn!==intr);
+    if(turn===intr){
+     for(const p of E){const m=move(bd,p,turn);if(m&&solveE(m.z,opp,0,bk)){res=true;break;}}
+     if(!res&&solveE(bd,opp,passes+1,bk))res=true;
+    }else{
+     for(const p of E){const m=move(bd,p,turn);if(!m||m.z.join('')===prev)continue;if(!solveE(m.z,opp,0,bk)){res=false;break;}}
+     if(res&&!solveE(bd,opp,passes+1,bk))res=false;
+    }
+    memoE.set(k,res);return res;
+   };
+   try{return solveE(a.slice(),intr,0,'')?'live':'safe';}catch(e){return 'unknown';}
+  })():(()=>{
+   const R=[...r.cells,...extraCells,...weakStones],n=R.length,idx=new Map(R.map((p,i)=>[p,i]));
    const nb=R.map(p=>adj(p).filter(q=>idx.has(q)).map(q=>idx.get(q)));
    const outer=R.map(p=>adj(p).some(q=>!idx.has(q)));
    const weakSet=new Set(weakStones);
@@ -1581,7 +1615,7 @@ function classifyRegion(a,r,l,deadline,maxStates=60000){
    const anchorOk=R.map((p,i)=>outer[i]&&(!weakSet.has(p)||adj(p).some(q=>!idx.has(q)&&coverEye(q))));
    const grpOf=(b,i)=>{const c=b[i],g=[i],s=new Set(g);let anch=false;const ls=new Set();for(let j=0;j<g.length;j++){const u=g[j];if(anchorOk[u]&&c===1)anch=true;for(const v of nb[u]){if(b[v]===0)ls.add(v);else if(b[v]===c&&!s.has(v)){s.add(v);g.push(v);}}}return {g,libs:ls.size,anch};};
    const play=(b,i,c)=>{if(b[i])return null;const z=b.slice();z[i]=c;for(const v of nb[i])if(z[v]===3-c){const gr=grpOf(z,v);if(gr.libs===0&&!gr.anch)for(const u of gr.g)z[u]=0;}const me=grpOf(z,i);if(me.libs===0&&!me.anch)return null;return z;};
-   const weakEnemyIdx=[];for(let i=r.cells.length;i<n;i++)if(adj(R[i]).some(q=>!idx.has(q)&&a[q]===3-r.c))weakEnemyIdx.push(i);
+   const weakEnemyIdx=[];for(let i=r.cells.length+extraCells.length;i<n;i++)if(adj(R[i]).some(q=>!idx.has(q)&&a[q]===3-r.c))weakEnemyIdx.push(i);
    const intruderAlive=b=>{if(weakEnemyIdx.some(i=>b[i]!==1))return true;const gid=new Array(n).fill(-1);let ng=0;for(let i=0;i<n;i++)if(b[i]===2&&gid[i]<0){for(const u of grpOf(b,i).g)gid[u]=ng;ng++;}
     const seenE=new Set(),eyes=new Array(ng).fill(0);
     for(let i=0;i<n;i++)if(!b[i]&&!seenE.has(i)){const reg=[i];seenE.add(i);let ok=true;const ids=new Set();for(let j=0;j<reg.length;j++){const u=reg[j];if(outer[u])ok=false;for(const v of nb[u]){if(b[v]===1)ok=false;else if(b[v]===2)ids.add(gid[v]);else if(!seenE.has(v)){seenE.add(v);reg.push(v);}}}if(ok&&ids.size===1)eyes[[...ids][0]]++;}
@@ -1603,6 +1637,7 @@ function classifyRegion(a,r,l,deadline,maxStates=60000){
     return 'safe';
    }catch(e){return 'unknown';}
   })();
+  if(extraCells.length&&verdict!=='safe')return {safe:false,reason:'boundary_depends_on_region'};
   if(verdict==='safe')return {safe:true,reason:'region_limited_read'};
   if(verdict==='reply'&&!soraEndgame){
    const oppCanPlay=r.cells.some(p=>{const m=move(a,p,3-r.c);return !!m;});
