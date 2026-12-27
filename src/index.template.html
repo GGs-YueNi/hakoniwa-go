@@ -525,7 +525,7 @@ function isDefinitiveTerritoryProof(proof){
  if(!proof||!proof.safe)return false;
  if(proof.status==='proven')return true;
  if(proof.reason==='closed_pocket_capture_and_reentry')return false;
- return proof.reason==='region_limited_read'||proof.reason==='no_two_eye_space'||proof.reason==='independent_alive_boundary_single_eye_limit'||(proof.reason==='safe_by_anchored_boundary_cover'&&proof.independent===true);
+ return proof.reason==='region_limited_read'||proof.reason==='no_two_eye_space'||proof.reason==='independent_alive_boundary_single_eye_limit'||proof.reason==='anchored_shared_capture_and_reentry'||(proof.reason==='safe_by_anchored_boundary_cover'&&proof.independent===true);
 }
 function collectPlayTerritory(a){
  const l=analyzeLife(a),potential=new Map(),certified=new Map(),seen=new Set(),pending=[],proofs=[];
