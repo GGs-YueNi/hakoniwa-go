@@ -3711,11 +3711,11 @@ function openFirstWorldGuide(){const mode=soraMode?'sora':'hana';if(hasSeenWorld
 function finishFirstWorldGuide(){if(!guideFirstRun)return;rememberWorldGuide(guideFirstMode);guideFirstRun=false;guideFirstMode=null;$('#guide').close();continueAfterWorldGuide();}
 function leaveWorldGuide(){const first=guideFirstRun;guideFirstRun=false;guideFirstMode=null;$('#guide').close();if(first){pauseWorldMusic();stopCPU();updateHomeStats();$('#home').showModal();}}
 function drawSoraGuideFixed(index){
- const base=(typeof soraBase!=='undefined')?soraBase:null;
+ const base=window.soraGuideBase||null;
  if(!base)return drawSoraGuide(index);
  const savedTheme=window.SORA_THEME,s1=photoStones[1],s2=photoStones[2],g1=approvedSoraGlowImages[1],g2=approvedSoraGlowImages[2];
  try{
-  window.SORA_THEME=SORA_THEMES.astral;photoStones[1]=base.stones[1];photoStones[2]=base.stones[2];approvedSoraGlowImages[1]=base.glows[1];approvedSoraGlowImages[2]=base.glows[2];
+  window.SORA_THEME=window.soraGuideAstralTheme||window.SORA_THEME;photoStones[1]=base.stones[1];photoStones[2]=base.stones[2];approvedSoraGlowImages[1]=base.glows[1];approvedSoraGlowImages[2]=base.glows[2];
   return drawSoraGuide(index);
  }finally{
   window.SORA_THEME=savedTheme;photoStones[1]=s1;photoStones[2]=s2;approvedSoraGlowImages[1]=g1;approvedSoraGlowImages[2]=g2;
@@ -4174,7 +4174,7 @@ async function buildSoraTheme(name,skipBoard=false){
 async function applySoraPreset(name,persist=true){
  if(!SORA_THEMES[name]||soraBusy)return;soraBusy=true;window.soraPresetReady=false;document.body.classList.add('sora-assets-loading');if(soraMode)syncStartWorld();if(soraSel)soraSel.disabled=true;
  try{
-  if(!soraBase)soraBase=await loadSoraBase();
+  if(!soraBase)soraBase=await loadSoraBase();window.soraGuideBase=soraBase;window.soraGuideAstralTheme=SORA_THEMES.astral;
   const assets=name==='astral'?soraBase:(soraCache[name]||(soraCache[name]=await buildSoraTheme(name)));
   if(name!=='astral'&&!assets.boardReady){const bt=SORA_THEMES[name];assets.boardReady=bt.boardSrc?loadImg(bt.boardSrc):Promise.resolve(soraBase.board);}
   for(const c of [1,2]){photoStones[c]=assets.stones[c];approvedSoraGlowImages[c]=assets.glows[c];}
