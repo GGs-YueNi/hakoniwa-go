@@ -3602,7 +3602,7 @@ async function shareGarden(){
  try{
   const t=tally(b),winner=t.total[1]>t.total[2]?1:2;
   const post=soraMode
-   ?'今日は'+displayNames()[winner]+'が強く輝きました。\n青い星 '+t.total[1]+'点 / 白い星 '+t.total[2]+'点\n#宙箱 #sorabako #箱庭囲碁シリーズ'
+   ?'今日は'+displayNames()[winner]+'が強く輝きました。\n'+displayNames()[1]+' '+t.total[1]+'点 / '+displayNames()[2]+' '+t.total[2]+'点\n#宙箱 #sorabako #箱庭囲碁シリーズ'
    :'今日は'+displayNames()[winner]+'が多く咲きました。\n薔薇 '+t.total[1]+'点 / 芍薬 '+t.total[2]+'点\n#花庭 #hananiwa #箱庭囲碁シリーズ';
   const out=document.createElement('canvas');out.width=1400;out.height=1680;
   const d=out.getContext('2d');
@@ -3632,8 +3632,10 @@ async function shareGarden(){
    d.restore();
   }
 
-  scoreCard(99,soraMode?'#cfeeff':'#f5e2df',soraMode?'#1e6fb8':'#a94e53',soraMode?'青い星':'薔薇',t.total[1],(soraMode?'地 '+t.land[1]+' ＋ 取った星 '+t.captures[1]:'花 '+t.flowers[1]+' ＋ 空き地 '+t.land[1]));
-  scoreCard(704,soraMode?'#ffffff':'#eee5ef',soraMode?'#8a94a3':'#80618b',soraMode?'白い星':'芍薬',t.total[2],(soraMode?'地 '+t.land[2]+' ＋ 取った星 '+t.captures[2]+' ＋ コミ '+komi():'花 '+t.flowers[2]+' ＋ 空き地 '+t.land[2]+' ＋ コミ '+komi()));
+  const shTheme=document.body.classList.contains('theme-sora-emerald')?'emerald':document.body.classList.contains('theme-sora-wisteria')?'wisteria':'astral';
+  const shPal=soraMode?({astral:['#cfeeff','#1e6fb8','#ffffff','#8a94a3'],emerald:['#cff7ee','#0a8f78','#f9fdff','#5aa6c4'],wisteria:['#d9dcff','#3c49c6','#fbfbff','#b052c6']})[shTheme]:['#f5e2df','#a94e53','#eee5ef','#80618b'];
+  scoreCard(99,shPal[0],shPal[1],soraMode?displayNames()[1]:'薔薇',t.total[1],(soraMode?'地 '+t.land[1]+' ＋ 取った星 '+t.captures[1]:'花 '+t.flowers[1]+' ＋ 空き地 '+t.land[1]));
+  scoreCard(704,shPal[2],shPal[3],soraMode?displayNames()[2]:'芍薬',t.total[2],(soraMode?'地 '+t.land[2]+' ＋ 取った星 '+t.captures[2]+' ＋ コミ '+komi():'花 '+t.flowers[2]+' ＋ 空き地 '+t.land[2]+' ＋ コミ '+komi()));
   const normalW=cv.width;
   const savedPhase=completionPhase,savedReveal=landRevealTime;shareMode=true;completionPhase='bloom';landRevealTime=99;cv.width=cv.height=1280;buildLayers(1280);paintGarden(performance.now(),0,false);
   d.drawImage(cv,120,350,1160,1160);
