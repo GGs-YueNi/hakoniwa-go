@@ -4062,7 +4062,7 @@ async function applyPreset(name){
   await setTerritoryPeony(name);
   if(name==='apricot'){const lp=await loadImg(urls.gardenP);if(lp){lp.plainPeony=true;images.gardenCream=lp}}
   document.body.classList.toggle('theme-lemon',name==='lemon');document.body.classList.toggle('theme-apricot',name==='apricot');
-  current=name;try{localStorage.setItem(KEY,name)}catch(e){}
+  current=name;guideCache=[];try{localStorage.setItem(KEY,name)}catch(e){}
   syncUi();
  }catch(e){console.error(e)}
  finally{busy=false;sel.disabled=false;markActive()}}
@@ -4180,7 +4180,7 @@ async function applySoraPreset(name,persist=true){
   for(const c of [1,2]){photoStones[c]=assets.stones[c];approvedSoraGlowImages[c]=assets.glows[c];}
   images.soraBoard=soraBase.board;
   if(assets.boardReady)assets.boardReady.then(board=>{if(board&&soraCurrent===name){images.soraBoard=board;layerSize=0;}});
-  window.SORA_THEME=SORA_THEMES[name];soraCurrent=name;nebulaDirty=true;darkNebulaSize=0;layerSize=0;
+  window.SORA_THEME=SORA_THEMES[name];soraCurrent=name;guideCache=[];nebulaDirty=true;darkNebulaSize=0;layerSize=0;
   document.body.classList.toggle('theme-sora-emerald',name==='emerald');
   document.body.classList.toggle('theme-sora-wisteria',name==='wisteria');
   if(persist)try{localStorage.setItem(SORA_KEY,name)}catch(e){}
