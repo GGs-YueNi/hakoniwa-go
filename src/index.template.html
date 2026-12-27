@@ -3602,8 +3602,8 @@ async function shareGarden(){
  try{
   const t=tally(b),winner=t.total[1]>t.total[2]?1:2;
   const post=soraMode
-   ?'今日は'+displayNames()[winner]+'が強く輝きました。\n'+displayNames()[1]+' '+t.total[1]+'点 / '+displayNames()[2]+' '+t.total[2]+'点\n#宙箱 #sorabako #箱庭囲碁シリーズ'
-   :'今日は'+displayNames()[winner]+'が多く咲きました。\n薔薇 '+t.total[1]+'点 / 芍薬 '+t.total[2]+'点\n#花庭 #hananiwa #箱庭囲碁シリーズ';
+   ?'今日は'+displayNames()[winner]+'が強く輝きました。\n'+displayNames()[1]+' '+t.total[1]+'点 / '+displayNames()[2]+' '+t.total[2]+'点\n\n星が碁線を消していく―\nhttps://ggs-yueni.github.io/hakoniwa-go/\n\n#宙箱 #箱庭囲碁シリーズ'
+   :'今日は'+displayNames()[winner]+'が多く咲きました。\n薔薇 '+t.total[1]+'点 / 芍薬 '+t.total[2]+'点\n\n花が碁盤を彩る―\nhttps://ggs-yueni.github.io/hakoniwa-go/\n\n#花庭 #箱庭囲碁シリーズ';
   const out=document.createElement('canvas');out.width=1400;out.height=1680;
   const d=out.getContext('2d');
   d.fillStyle=soraMode?'#10182b':'#f7f3e8';d.fillRect(0,0,out.width,out.height);
@@ -3611,7 +3611,7 @@ async function shareGarden(){
   d.save();d.translate(0,24);
   d.textAlign='center';d.textBaseline='alphabetic';
   d.fillStyle='#344c3e';d.font='bold 88px serif';d.fillStyle=soraMode?'#1e6fb8':'#344c3e';d.fillText(soraMode?'宙 箱':'花 庭',700,112);
-  d.fillStyle=soraMode?'#b7cbe0':'#7d8b70';d.font='30px sans-serif';d.fillText((soraMode?'sorabako':'hananiwa')+'  ·  箱庭囲碁  ·  '+N+'路盤',700,157);
+  d.fillStyle=soraMode?'#b7cbe0':'#7d8b70';d.font='30px sans-serif';d.fillText(soraMode?'-sorabako-':'-hananiwa-',700,157);
 
   const cardW=582,cardH=107,cardY=196;
   function scoreCard(x,color,ink,name,score,detail){
@@ -3640,13 +3640,13 @@ async function shareGarden(){
   const savedPhase=completionPhase,savedReveal=landRevealTime;shareMode=true;completionPhase='bloom';landRevealTime=99;cv.width=cv.height=1280;buildLayers(1280);paintGarden(performance.now(),0,false);
   d.drawImage(cv,120,350,1160,1160);
   cv.width=cv.height=normalW;layerSize=0;shareMode=false;completionPhase=savedPhase;landRevealTime=savedReveal;completionPhase=savedPhase;landRevealTime=savedReveal;
-  d.textAlign='center';d.fillStyle=soraMode?'#b7cbe0':'#9a9b83';d.font='28px sans-serif';d.fillText(soraMode?'宙箱 · sorabako':'花庭 · hananiwa',700,1560);
+  d.textAlign='center';d.fillStyle=soraMode?'#b7cbe0':'#9a9b83';d.font='28px sans-serif';d.fillText('箱庭囲碁シリーズ - '+N+'路盤',700,1560);
   d.restore();
   const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
   if(!blob)throw new Error('PNGを作成できません');
-  const filename='花庭_'+N+'路_'+new Date().toISOString().slice(0,10)+'.png';
+  const filename=(soraMode?'宙箱_':'花庭_')+N+'路_'+new Date().toISOString().slice(0,10)+'.png';
   const file=new File([blob],filename,{type:'image/png'});
-  const shareData={files:[file],title:'花庭 — 箱庭囲碁',text:post};
+  const shareData={files:[file],title:soraMode?'宙箱 — 箱庭囲碁':'花庭 — 箱庭囲碁',text:post};
   if(navigator.share&&(!navigator.canShare||navigator.canShare(shareData))){
    try{await navigator.share(shareData);$('#shareStatus').textContent='';return}
    catch(e){if(e.name==='AbortError'){$('#shareStatus').textContent='共有をキャンセルしました';return}throw e}
