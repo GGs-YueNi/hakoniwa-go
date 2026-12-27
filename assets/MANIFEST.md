@@ -2,7 +2,7 @@
 
 | コード内の名前 | ファイル | bytes |
 |---|---|---|
-| soraBoard | sora/board_bg.png | 579626 |
+| soraBoard | sora/board_bg.webp | 579626 |
 | bg | hana/board_bg.png | 793160 |
 | red | hana/stone_red.png | 237388 |
 | white | hana/stone_white.png | 237911 |
