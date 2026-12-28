@@ -607,7 +607,7 @@ function countEndTerritoryStrict(clean,knownAlive){
  return {land,regions,life};
 }
 
-let soraMode=false;let cpuEndgamePass=false;const ASSETS={"soraBoard":"@@ASSET:sora/board_bg.png:image/png@@","bg": "@@ASSET:hana/board_bg.png:image/png@@", "red": "@@ASSET:hana/stone_red.png:image/png@@", "white": "@@ASSET:hana/stone_white.png:image/png@@", "rp0": "@@ASSET:hana/petal_red_0.png:image/png@@", "rp1": "@@ASSET:hana/petal_red_1.png:image/png@@", "rp2": "@@ASSET:hana/petal_red_2.png:image/png@@", "rp3": "@@ASSET:hana/petal_red_3.png:image/png@@", "wp0": "@@ASSET:hana/petal_white_0.png:image/png@@", "wp1": "@@ASSET:hana/petal_white_1.png:image/png@@", "wp2": "@@ASSET:hana/petal_white_2.png:image/png@@", "wp3": "@@ASSET:hana/petal_white_3.png:image/png@@", "butterfly": "@@ASSET:hana/butterfly.png:image/png@@"}, $=s=>document.querySelector(s),cv=$('#board'),cx=cv.getContext('2d'),images={};
+let soraMode=false;let cpuEndgamePass=false;const ASSETS={"soraBoard":"@@ASSET:sora/board_bg.webp:image/webp@@","bg": "@@ASSET:hana/board_bg.png:image/png@@", "red": "@@ASSET:hana/stone_red.png:image/png@@", "white": "@@ASSET:hana/stone_white.png:image/png@@", "rp0": "@@ASSET:hana/petal_red_0.png:image/png@@", "rp1": "@@ASSET:hana/petal_red_1.png:image/png@@", "rp2": "@@ASSET:hana/petal_red_2.png:image/png@@", "rp3": "@@ASSET:hana/petal_red_3.png:image/png@@", "wp0": "@@ASSET:hana/petal_white_0.png:image/png@@", "wp1": "@@ASSET:hana/petal_white_1.png:image/png@@", "wp2": "@@ASSET:hana/petal_white_2.png:image/png@@", "wp3": "@@ASSET:hana/petal_white_3.png:image/png@@", "butterfly": "@@ASSET:hana/butterfly.png:image/png@@"}, $=s=>document.querySelector(s),cv=$('#board'),cx=cv.getContext('2d'),images={};
 document.documentElement.style.setProperty('--hana-bg','url("'+ASSETS.bg+'")');
 document.documentElement.style.setProperty('--sora-bg','url("'+ASSETS.soraBoard+'")');
 (function(){
@@ -4090,7 +4090,7 @@ const SORA_THEMES={
   glow:{1:[40,215,200],2:[150,226,255]},
   light:{1:'70,246,226',2:'205,242,255'},glowAlpha:{1:.7,2:.5},
   nebula:{1:'70,238,168',2:'70,165,255'},nebulaAlpha:{1:.26,2:.32},
-  boardSrc:"@@ASSET:sora/board_bg_emerald.png:image/png@@"
+  boardSrc:"@@ASSET:sora/board_bg_emerald.webp:image/webp@@"
  },
  wisteria:{
   names:['','紫の星','藤の星'],
@@ -4098,7 +4098,7 @@ const SORA_THEMES={
   glow:{1:[78,98,255],2:[232,196,250]},glowWhite:{1:.04,2:.12},glowAlpha:{1:.7,2:.42},
   light:{1:'82,104,250',2:'236,170,246'},
   nebula:{1:'76,88,214',2:'226,204,246'},nebulaAlpha:{1:.26,2:.26},
-  boardSrc:"@@ASSET:sora/board_bg_wisteria.png:image/png@@"
+  boardSrc:"@@ASSET:sora/board_bg_wisteria.webp:image/webp@@"
  }
 };
 window.SORA_THEME=SORA_THEMES.astral;
